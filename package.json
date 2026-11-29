@@ -29,7 +29,8 @@
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "test:engines": "playwright test --config e2e/engines.config.ts",
     "contrast": "node scripts/contrast.mjs",
-    "licenses": "node scripts/licenses.mjs"
+    "licenses": "node scripts/licenses.mjs",
+    "live-check": "node scripts/live-check.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
