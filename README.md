@@ -17,7 +17,7 @@ A business on an M-Pesa paybill ends the month with a statement of hundreds or t
 - matches each payment to a customer and an invoice by six rules, in order, each with a reason in plain words;
 - accepts on its own only when the account number is exactly right, or right after tidying case, spaces and punctuation, and only when one account fits;
 - queues everything else (typos, names typed as references, unknown accounts, duplicates, reversals) for a person, with suggestions and a clear action;
-- shows a reconciliation whose parts add up to the statement total to the cent, or refuses to show it;
+- shows a reconciliation whose parts add up to the statement total to the shilling, or refuses to show it;
 - keeps an append-only log of who decided what and why, and freezes a period when it is closed.
 
 For an accounts clerk, a finance lead and an auditor. All the data stays in the browser: there is no server.

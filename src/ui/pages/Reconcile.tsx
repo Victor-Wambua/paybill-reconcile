@@ -171,7 +171,7 @@ function Proof({ r }: { r: ReconciliationView }) {
       </div>
       <p role="status" className="small">
         <strong>Balanced.</strong> The five parts add up to the statement total,{' '}
-        <Money cents={r.totalCents} />, to the cent.
+        <Money cents={r.totalCents} />, to the shilling.
       </p>
       <div
         className="bar no-print"
