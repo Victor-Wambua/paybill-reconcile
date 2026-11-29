@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { loadAndMatch } from './helpers';
 
-test('the whole guided path works on a phone: load, match, review, reconcile, export, close, refuse a re-import', async ({ page }) => {
+test('the whole guided path works on a phone: load, match, review, reconcile, export, close, refuse a re-import', async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -50,7 +52,10 @@ test('the whole guided path works on a phone: load, match, review, reconcile, ex
   expect(total).toMatch(/2,000/);
 
   // Exports download.
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exceptions (CSV)' }).click()]);
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Exceptions (CSV)' }).click(),
+  ]);
   expect(download.suggestedFilename()).toBe('exceptions-november-2026.csv');
 
   // Close the period, then try to load the same statement again.
@@ -99,9 +104,13 @@ test('reset demo clears everything and returns to the first screen', async ({ pa
   await page.getByRole('button', { name: 'Details' }).click();
   await page.getByRole('button', { name: 'Reset demo' }).click();
   await page.getByRole('button', { name: 'Delete everything and reset' }).click();
-  await expect(page.getByRole('button', { name: 'Load the sample statement and accounts' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Load the sample statement and accounts' }),
+  ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Load the sample statement and accounts' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Load the sample statement and accounts' }),
+  ).toBeVisible();
 });
 
 test('data survives a reload', async ({ page }) => {

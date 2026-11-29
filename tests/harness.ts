@@ -7,7 +7,9 @@ import type { OwedField, StatementField } from '../src/domain/mapping';
 let sql: Promise<SqlJsStatic> | null = null;
 export const getSql = () => (sql ??= initSqlJs());
 
-export function memoryStore(opts: { failSave?: boolean } = {}): Persistence & { bytes: Uint8Array | null; saves: number } {
+export function memoryStore(
+  opts: { failSave?: boolean } = {},
+): Persistence & { bytes: Uint8Array | null; saves: number } {
   const store = {
     bytes: null as Uint8Array | null,
     saves: 0,
@@ -43,15 +45,53 @@ export async function makeService(opts: { store?: ReturnType<typeof memoryStore>
   return { svc, store, clock, SQL };
 }
 
-export const file = (name: string, text: string): FileInput => ({ name, bytes: new TextEncoder().encode(text) });
+export const file = (name: string, text: string): FileInput => ({
+  name,
+  bytes: new TextEncoder().encode(text),
+});
 
 export const csvText = (rows: string[][]): string =>
-  rows.map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',')).join('\r\n') + '\r\n';
+  rows
+    .map((r) => r.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(','))
+    .join('\r\n') + '\r\n';
 
-export const STATEMENT_HEADERS = ['Receipt No.', 'Completion Time', 'Details', 'Status', 'Paid In', 'Withdrawn', 'Account Reference', 'Payer Name', 'Payer Phone'];
+export const STATEMENT_HEADERS = [
+  'Receipt No.',
+  'Completion Time',
+  'Details',
+  'Status',
+  'Paid In',
+  'Withdrawn',
+  'Account Reference',
+  'Payer Name',
+  'Payer Phone',
+];
 
-export function statementRow(o: Partial<{ receipt: string; time: string; details: string; status: string; paid: string; out: string; account: string; name: string; phone: string }>): string[] {
-  const r = { receipt: 'ZT00000001', time: '2026-11-03 10:00:00', details: 'Pay Bill', status: 'Completed', paid: '2500.00', out: '', account: '', name: '', phone: '', ...o };
+export function statementRow(
+  o: Partial<{
+    receipt: string;
+    time: string;
+    details: string;
+    status: string;
+    paid: string;
+    out: string;
+    account: string;
+    name: string;
+    phone: string;
+  }>,
+): string[] {
+  const r = {
+    receipt: 'ZT00000001',
+    time: '2026-11-03 10:00:00',
+    details: 'Pay Bill',
+    status: 'Completed',
+    paid: '2500.00',
+    out: '',
+    account: '',
+    name: '',
+    phone: '',
+    ...o,
+  };
   return [r.receipt, r.time, r.details, r.status, r.paid, r.out, r.account, r.name, r.phone];
 }
 
@@ -69,22 +109,54 @@ export function sampleOwed(): string[][] {
   ];
 }
 
-export const statementMapping = (headers: string[] = STATEMENT_HEADERS): MappingInput<StatementField> => ({
+export const statementMapping = (
+  headers: string[] = STATEMENT_HEADERS,
+): MappingInput<StatementField> => ({
   columns: detectStatementColumns(headers),
   dateFormat: 'auto',
   zone: 'nairobi',
 });
 
-export const owedMapping = (headers: string[] = OWED_HEADERS): MappingInput<OwedField> => ({ columns: detectOwedColumns(headers), dateFormat: 'auto', zone: 'nairobi' });
+export const owedMapping = (headers: string[] = OWED_HEADERS): MappingInput<OwedField> => ({
+  columns: detectOwedColumns(headers),
+  dateFormat: 'auto',
+  zone: 'nairobi',
+});
 
-export function statementRequest(text: string, over: Partial<ImportRequest> = {}, name = 'statement.csv', headers: string[] = STATEMENT_HEADERS): ImportRequest {
-  return { file: file(name, text), mapping: statementMapping(headers), periodId: null, controlTotalCents: null, acceptRejected: false, controlNote: '', ...over };
+export function statementRequest(
+  text: string,
+  over: Partial<ImportRequest> = {},
+  name = 'statement.csv',
+  headers: string[] = STATEMENT_HEADERS,
+): ImportRequest {
+  return {
+    file: file(name, text),
+    mapping: statementMapping(headers),
+    periodId: null,
+    controlTotalCents: null,
+    acceptRejected: false,
+    controlNote: '',
+    ...over,
+  };
 }
 
-export async function loadOwed(svc: ReconService, rows: string[][] = sampleOwed(), name = 'accounts.csv') {
-  return svc.importOwed({ file: file(name, csvText(rows)), mapping: owedMapping(rows[0]), acceptRejected: false });
+export async function loadOwed(
+  svc: ReconService,
+  rows: string[][] = sampleOwed(),
+  name = 'accounts.csv',
+) {
+  return svc.importOwed({
+    file: file(name, csvText(rows)),
+    mapping: owedMapping(rows[0]),
+    acceptRejected: false,
+  });
 }
 
-export async function loadStatement(svc: ReconService, rows: string[][], over: Partial<ImportRequest> = {}, name = 'statement.csv') {
+export async function loadStatement(
+  svc: ReconService,
+  rows: string[][],
+  over: Partial<ImportRequest> = {},
+  name = 'statement.csv',
+) {
   return svc.importStatement(statementRequest(csvText([STATEMENT_HEADERS, ...rows]), over, name));
 }

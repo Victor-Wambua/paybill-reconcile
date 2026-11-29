@@ -6,7 +6,10 @@ const live = process.argv.includes('--live');
 const md = [];
 const walk = (d) => {
   for (const n of readdirSync(d)) {
-    if (['node_modules', 'dist', '.git', 'coverage', 'playwright-report', 'test-results'].includes(n)) continue;
+    if (
+      ['node_modules', 'dist', '.git', 'coverage', 'playwright-report', 'test-results'].includes(n)
+    )
+      continue;
     const p = join(d, n);
     if (statSync(p).isDirectory()) walk(p);
     else if (n.endsWith('.md')) md.push(p);
@@ -26,7 +29,8 @@ for (const file of md) {
     }
     if (target.startsWith('#') || target.startsWith('mailto:')) continue;
     const path = target.split('#')[0];
-    if (path && !existsSync(resolve(dirname(file), path))) problems.push(`${file}: ${target} does not exist`);
+    if (path && !existsSync(resolve(dirname(file), path)))
+      problems.push(`${file}: ${target} does not exist`);
   }
 }
 if (live) {
@@ -45,4 +49,6 @@ if (problems.length > 0) {
   console.error(problems.join('\n'));
   process.exit(1);
 }
-console.log(`Links: ${md.length} Markdown files, ${external.size} external links${live ? ' checked live' : ' (not fetched; use --live)'}, all relative links resolve.`);
+console.log(
+  `Links: ${md.length} Markdown files, ${external.size} external links${live ? ' checked live' : ' (not fetched; use --live)'}, all relative links resolve.`,
+);

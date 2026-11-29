@@ -14,11 +14,26 @@ for (const scheme of ['light', 'dark'] as const) {
       for (const r of ROUTES) {
         await page.goto(`/${r}`);
         await page.waitForTimeout(400);
-        const out = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+        const out = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+          .analyze();
         const bad = out.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-        const minor = out.violations.filter((v) => v.impact !== 'serious' && v.impact !== 'critical');
-        results.push(`${scheme} ${width} ${r}: ${bad.length} serious/critical, ${minor.length} minor${minor.length ? ` (${minor.map((m) => m.id).join(', ')})` : ''}`);
-        expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 3).join(' | ')}`), `${scheme} ${width} ${r}`).toEqual([]);
+        const minor = out.violations.filter(
+          (v) => v.impact !== 'serious' && v.impact !== 'critical',
+        );
+        results.push(
+          `${scheme} ${width} ${r}: ${bad.length} serious/critical, ${minor.length} minor${minor.length ? ` (${minor.map((m) => m.id).join(', ')})` : ''}`,
+        );
+        expect(
+          bad.map(
+            (v) =>
+              `${v.id}: ${v.nodes
+                .map((n) => n.target.join(' '))
+                .slice(0, 3)
+                .join(' | ')}`,
+          ),
+          `${scheme} ${width} ${r}`,
+        ).toEqual([]);
       }
     });
   }

@@ -10,7 +10,7 @@ const MAX_CENTS = 9_000_000_000_000; // 90 billion shillings, far below 2^53
 export function parseAmount(raw: string): AmountResult {
   let s = raw.normalize('NFKC').trim();
   if (s === '') return { ok: false, reason: 'empty' };
-  s = s.replace(/^(?:KES|KSHS?|KSH)\.?\s*/i, '').replace(/[\s ]/g, '');
+  s = s.replace(/^(?:KES|KSHS?|KSH)\.?\s*/i, '').replace(/[\s\u00a0]/g, '');
   let negative = false;
   if (/^\(.*\)$/.test(s)) {
     negative = true;
@@ -37,14 +37,17 @@ export function parseAmount(raw: string): AmountResult {
 }
 
 const kes = new Intl.NumberFormat('en-KE', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const kesFixed = new Intl.NumberFormat('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const kesFixed = new Intl.NumberFormat('en-KE', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
 
 /** "KES 1,250" or "KES 1,250.50"; negatives as "-KES 300". */
 export function formatKes(cents: number): string {
   const sign = cents < 0 ? '-' : '';
   const abs = Math.abs(cents);
   const text = abs % 100 === 0 ? kes.format(abs / 100) : kesFixed.format(abs / 100);
-  return `${sign}KES ${text}`;
+  return `${sign}KES\u00a0${text}`;
 }
 
 /** Plain decimal text for exports: "1250.50". Never grouped, always two decimals. */

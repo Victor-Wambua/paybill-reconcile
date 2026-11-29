@@ -17,7 +17,12 @@ export default defineConfig({
     serviceWorkers: 'block',
     launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
-  projects: [{ name: 'chromium-phone', use: { ...devices['Pixel 7'], isMobile: false, browserName: 'chromium' } }],
+  projects: [
+    {
+      name: 'chromium-phone',
+      use: { ...devices['Pixel 7'], isMobile: false, browserName: 'chromium' },
+    },
+  ],
   webServer: {
     command: `npm run build && npx vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,

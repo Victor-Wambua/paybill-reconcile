@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { RULES, matchPayment, mergeCandidates, ruleAutoAccepts, rowKeys } from '../src/domain/rules';
+import {
+  RULES,
+  matchPayment,
+  mergeCandidates,
+  ruleAutoAccepts,
+  rowKeys,
+} from '../src/domain/rules';
 import { DEFAULT_SETTINGS } from '../src/domain/types';
 import { index, payment } from './helpers';
 
@@ -23,11 +29,14 @@ describe('rule 1: exact account number', () => {
 });
 
 describe('rule 2: normalised account number', () => {
-  it.each(['zf 1042', 'ZF-1042', 'acc zf1042', 'A/C ZF 1042', ' Zf1042 ', 'Z F 1 0 4 2'])('accepts %j', (text) => {
-    const r = matchPayment(payment({ account: text }), index());
-    expect(r.state).toBe('matched');
-    expect(r.accepted).toMatchObject({ accountId: 1, rule: 'normalised', confidence: 'strong' });
-  });
+  it.each(['zf 1042', 'ZF-1042', 'acc zf1042', 'A/C ZF 1042', ' Zf1042 ', 'Z F 1 0 4 2'])(
+    'accepts %j',
+    (text) => {
+      const r = matchPayment(payment({ account: text }), index());
+      expect(r.state).toBe('matched');
+      expect(r.accepted).toMatchObject({ accountId: 1, rule: 'normalised', confidence: 'strong' });
+    },
+  );
   it('does not accept when two accounts share the normalised form, and says so', () => {
     const r = matchPayment(payment({ account: 'zf 3001', amountCents: 1 }), index());
     expect(r.state).toBe('suggested');
@@ -38,12 +47,18 @@ describe('rule 2: normalised account number', () => {
     expect(r.note).toContain('More than one account');
   });
   it('uses the business prefix when the payer typed only digits', () => {
-    const r = matchPayment(payment({ account: '1042' }), index({ settings: { implicitPrefix: 'ZF' } }));
+    const r = matchPayment(
+      payment({ account: '1042' }),
+      index({ settings: { implicitPrefix: 'ZF' } }),
+    );
     expect(r.accepted).toMatchObject({ accountId: 1, rule: 'normalised' });
     expect(rowKeys('1042', DEFAULT_SETTINGS)).toEqual(['1042']);
   });
   it('removes a configured extra prefix', () => {
-    const r = matchPayment(payment({ account: 'KC-ZF1042' }), index({ settings: { extraPrefixes: ['KC'] } }));
+    const r = matchPayment(
+      payment({ account: 'KC-ZF1042' }),
+      index({ settings: { extraPrefixes: ['KC'] } }),
+    );
     expect(r.accepted).toMatchObject({ accountId: 1 });
   });
 });
@@ -56,17 +71,30 @@ describe('rule 3: amount and date', () => {
     expect(r.candidates[0]?.evidence[0]?.text).toContain('INV-2');
   });
   it('accepts when the user switches it on and exactly one invoice fits', () => {
-    const r = matchPayment(payment({ account: '', amountCents: 180000 }), index({ settings: { autoAccept: { amount_date: true, phone: false } } }));
+    const r = matchPayment(
+      payment({ account: '', amountCents: 180000 }),
+      index({ settings: { autoAccept: { amount_date: true, phone: false } } }),
+    );
     expect(r.accepted).toMatchObject({ accountId: 2, rule: 'amount_date' });
   });
   it('never accepts when two invoices share the amount, even when switched on', () => {
-    const r = matchPayment(payment({ account: '', amountCents: 99900 }), index({ settings: { autoAccept: { amount_date: true, phone: false } } }));
+    const r = matchPayment(
+      payment({ account: '', amountCents: 99900 }),
+      index({ settings: { autoAccept: { amount_date: true, phone: false } } }),
+    );
     expect(r.state).toBe('suggested');
     expect(ids(r).sort()).toEqual([3, 6]);
     expect(r.candidates.every((c) => c.confidence === 'weak')).toBe(true);
   });
   it('ignores invoices outside the date window', () => {
-    const r = matchPayment(payment({ account: '', amountCents: 180000, completedAt: Date.parse('2027-02-01T00:00:00Z') }), index());
+    const r = matchPayment(
+      payment({
+        account: '',
+        amountCents: 180000,
+        completedAt: Date.parse('2027-02-01T00:00:00Z'),
+      }),
+      index(),
+    );
     expect(r.state).toBe('unmatched');
   });
 });
@@ -74,7 +102,10 @@ describe('rule 3: amount and date', () => {
 describe('rule 4: known payer phone', () => {
   const phones = [{ phoneKey: '712345678', accountId: 3 }];
   it('suggests the account that phone paid before', () => {
-    const r = matchPayment(payment({ account: 'xyz', amountCents: 5, phone: '+254 712 345 678' }), index({ phones }));
+    const r = matchPayment(
+      payment({ account: 'xyz', amountCents: 5, phone: '+254 712 345 678' }),
+      index({ phones }),
+    );
     expect(r.state).toBe('suggested');
     expect(r.candidates[0]).toMatchObject({ accountId: 3, confidence: 'plausible' });
   });
@@ -115,7 +146,9 @@ describe('rule 5: name typed as the reference', () => {
     expect(r.candidates[0]).toMatchObject({ accountId: 1, confidence: 'plausible' });
   });
   it('needs at least two words, so a first name alone proves nothing', () => {
-    expect(matchPayment(payment({ account: 'Grace', amountCents: 5 }), index()).state).toBe('unmatched');
+    expect(matchPayment(payment({ account: 'Grace', amountCents: 5 }), index()).state).toBe(
+      'unmatched',
+    );
   });
 });
 
@@ -137,7 +170,9 @@ describe('rule 6: fuzzy account number', () => {
     expect(ids(r).sort()).toEqual([1, 2]);
   });
   it('does nothing for two edits', () => {
-    expect(matchPayment(payment({ account: 'ZF1099', amountCents: 5 }), index()).state).toBe('unmatched');
+    expect(matchPayment(payment({ account: 'ZF1099', amountCents: 5 }), index()).state).toBe(
+      'unmatched',
+    );
   });
 });
 
@@ -162,8 +197,16 @@ describe('combining evidence', () => {
   });
   it('ranks candidates deterministically', () => {
     const a = mergeCandidates([
-      { accountId: 2, confidence: 'weak', evidence: [{ rule: 'fuzzy', confidence: 'weak', text: 'x' }] },
-      { accountId: 1, confidence: 'weak', evidence: [{ rule: 'fuzzy', confidence: 'weak', text: 'y' }] },
+      {
+        accountId: 2,
+        confidence: 'weak',
+        evidence: [{ rule: 'fuzzy', confidence: 'weak', text: 'x' }],
+      },
+      {
+        accountId: 1,
+        confidence: 'weak',
+        evidence: [{ rule: 'fuzzy', confidence: 'weak', text: 'y' }],
+      },
     ]);
     expect(a.map((c) => c.accountId)).toEqual([1, 2]);
   });
@@ -171,12 +214,24 @@ describe('combining evidence', () => {
 
 describe('rule metadata', () => {
   it('lists the rules in the documented order', () => {
-    expect(RULES.map((r) => r.id)).toEqual(['exact', 'normalised', 'amount_date', 'phone', 'name', 'fuzzy']);
+    expect(RULES.map((r) => r.id)).toEqual([
+      'exact',
+      'normalised',
+      'amount_date',
+      'phone',
+      'name',
+      'fuzzy',
+    ]);
   });
   it('allows only exact and normalised by default, and never fuzzy or name', () => {
     const on = RULES.filter((r) => ruleAutoAccepts(r.id, DEFAULT_SETTINGS)).map((r) => r.id);
     expect(on).toEqual(['exact', 'normalised']);
     const all = { ...DEFAULT_SETTINGS, autoAccept: { amount_date: true, phone: true } };
-    expect(RULES.filter((r) => ruleAutoAccepts(r.id, all)).map((r) => r.id)).toEqual(['exact', 'normalised', 'amount_date', 'phone']);
+    expect(RULES.filter((r) => ruleAutoAccepts(r.id, all)).map((r) => r.id)).toEqual([
+      'exact',
+      'normalised',
+      'amount_date',
+      'phone',
+    ]);
   });
 });

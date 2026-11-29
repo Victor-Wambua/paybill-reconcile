@@ -17,7 +17,10 @@ const code = (p: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/.*$/gm, '$1')
     // The one outbound address is the link to the source code, which the visitor may click. It is never fetched.
-    .replace(/^export const REPO_URL = 'https:\/\/github\.com\/Victor-Wambua\/paybill-reconcile';$/m, '');
+    .replace(
+      /^export const REPO_URL = 'https:\/\/github\.com\/Victor-Wambua\/paybill-reconcile';$/m,
+      '',
+    );
 
 describe('the app never talks to another host (static proof; the browser proof is e2e/no-network.spec.ts)', () => {
   it('has source files to check', () => expect(files.length).toBeGreaterThan(10));
@@ -79,12 +82,16 @@ describe('every SQL string binds its values', () => {
     const templates = text.match(/`[^`]*`/g) ?? [];
     const sql = templates.filter((t) => /\b(?:SELECT|INSERT|UPDATE|DELETE)\b/.test(t));
     expect(sql.length).toBeGreaterThan(10);
-    const interpolated = sql.flatMap((t) => [...t.matchAll(/\$\{([^}]*)\}/g)].map((m) => (m[1] ?? '').trim()));
+    const interpolated = sql.flatMap((t) =>
+      [...t.matchAll(/\$\{([^}]*)\}/g)].map((m) => (m[1] ?? '').trim()),
+    );
     expect(interpolated.filter((e) => !ALLOWED.has(e))).toEqual([]);
   });
   it('has no string concatenation into run, all or get calls', () => {
     const text = code('src/engine/service.ts');
     expect(text).not.toMatch(/\.(?:run|all|get)\s*\(\s*['"][^'"]*['"]\s*\+/);
-    expect(text).not.toMatch(/\.(?:run|all|get)\s*\(\s*`[^`]*\$\{[^}]*(?:search|name|text|account|receipt|why|label)[^}]*\}/i);
+    expect(text).not.toMatch(
+      /\.(?:run|all|get)\s*\(\s*`[^`]*\$\{[^}]*(?:search|name|text|account|receipt|why|label)[^}]*\}/i,
+    );
   });
 });

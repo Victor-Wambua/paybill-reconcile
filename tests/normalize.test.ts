@@ -25,10 +25,14 @@ describe('canonicalKey', () => {
   });
   it('is idempotent for any text', () => {
     fc.assert(
-      fc.property(fc.string({ maxLength: 60 }), fc.array(fc.string({ maxLength: 6 }), { maxLength: 3 }), (s, extra) => {
-        const once = canonicalKey(s, extra);
-        expect(canonicalKey(once, extra)).toBe(once);
-      }),
+      fc.property(
+        fc.string({ maxLength: 60 }),
+        fc.array(fc.string({ maxLength: 6 }), { maxLength: 3 }),
+        (s, extra) => {
+          const once = canonicalKey(s, extra);
+          expect(canonicalKey(once, extra)).toBe(once);
+        },
+      ),
     );
   });
   it('handles a very long account string without trouble', () => {

@@ -4,7 +4,8 @@ import type { StatementField, StatementMapping } from './mapping';
 import { canonicalKey } from './normalize';
 import type { ExcludeReason, ParkReason } from './types';
 
-export type RowKind = 'payment' | 'failed' | 'reversed' | 'reversal' | 'money_out' | 'zero' | 'unknown_status';
+export type RowKind =
+  'payment' | 'failed' | 'reversed' | 'reversal' | 'money_out' | 'zero' | 'unknown_status';
 
 export interface ParsedRow {
   /** 1-based line in the file, counting the header as line 1. */
@@ -47,13 +48,22 @@ export interface ParseSummary {
   totalCents: number;
 }
 
-export function interpretStatus(statusRaw: string, details: string): 'completed' | 'failed' | 'reversed' | 'reversal' | 'unknown' {
+export function interpretStatus(
+  statusRaw: string,
+  details: string,
+): 'completed' | 'failed' | 'reversed' | 'reversal' | 'unknown' {
   const s = statusRaw.normalize('NFKC').trim().toLowerCase();
   const d = details.normalize('NFKC').toLowerCase();
   if (/\brevers(?:al|ing)\b/.test(s) || /\brevers(?:al|ing)\b/.test(d)) return 'reversal';
   if (/\brevers(?:ed)\b/.test(s)) return 'reversed';
-  if (s === '' || /^(?:complete[d]?|success(?:ful)?|paid|ok|confirmed)$/.test(s)) return 'completed';
-  if (/^(?:fail(?:ed|ure)?|cancel(?:l?ed)?|declined|rejected|timed?\s*out|timeout|expired|error)$/.test(s)) return 'failed';
+  if (s === '' || /^(?:complete[d]?|success(?:ful)?|paid|ok|confirmed)$/.test(s))
+    return 'completed';
+  if (
+    /^(?:fail(?:ed|ure)?|cancel(?:l?ed)?|declined|rejected|timed?\s*out|timeout|expired|error)$/.test(
+      s,
+    )
+  )
+    return 'failed';
   return 'unknown';
 }
 
@@ -80,7 +90,10 @@ const ISSUE_TEXT: Record<IssueCode, string> = {
  * Reads data rows with a mapping. Rows that cannot be read are returned as issues, never dropped quietly.
  * `table` includes the header row as its first row.
  */
-export function parseStatement(table: readonly (readonly string[])[], mapping: StatementMapping): ParseSummary {
+export function parseStatement(
+  table: readonly (readonly string[])[],
+  mapping: StatementMapping,
+): ParseSummary {
   const col = (row: readonly string[], f: StatementField): string => {
     const i = mapping.columns[f];
     return i === undefined ? '' : (row[i] ?? '').trim();
@@ -104,12 +117,21 @@ export function parseStatement(table: readonly (readonly string[])[], mapping: S
     if (mapping.columns.paidIn !== undefined) {
       const inRaw = col(raw, 'paidIn');
       const outRaw = col(raw, 'withdrawn');
-      if (inRaw === '' && outRaw === '' && mapping.columns.amount === undefined) return fail(lineNo, 'no_amount', raw);
+      if (inRaw === '' && outRaw === '' && mapping.columns.amount === undefined)
+        return fail(lineNo, 'no_amount', raw);
       const a = inRaw === '' ? ({ ok: true, cents: 0 } as const) : parseAmount(inRaw);
       const b = outRaw === '' ? ({ ok: true, cents: 0 } as const) : parseAmount(outRaw);
       if (!a.ok || !b.ok) {
         const bad = !a.ok ? a : (b as Extract<typeof b, { ok: false }>);
-        return fail(lineNo, bad.reason === 'too_many_decimals' ? 'too_many_decimals' : bad.reason === 'too_large' ? 'amount_too_large' : 'bad_amount', raw);
+        return fail(
+          lineNo,
+          bad.reason === 'too_many_decimals'
+            ? 'too_many_decimals'
+            : bad.reason === 'too_large'
+              ? 'amount_too_large'
+              : 'bad_amount',
+          raw,
+        );
       }
       cents = a.cents - Math.abs(b.cents);
     } else {
@@ -117,7 +139,13 @@ export function parseStatement(table: readonly (readonly string[])[], mapping: S
       if (!r.ok) {
         return fail(
           lineNo,
-          r.reason === 'empty' ? 'no_amount' : r.reason === 'too_many_decimals' ? 'too_many_decimals' : r.reason === 'too_large' ? 'amount_too_large' : 'bad_amount',
+          r.reason === 'empty'
+            ? 'no_amount'
+            : r.reason === 'too_many_decimals'
+              ? 'too_many_decimals'
+              : r.reason === 'too_large'
+                ? 'amount_too_large'
+                : 'bad_amount',
           raw,
         );
       }
@@ -150,7 +178,8 @@ export function parseStatement(table: readonly (readonly string[])[], mapping: S
   };
 }
 
-export const receiptKey = (receipt: string): string => receipt.normalize('NFKC').trim().toUpperCase();
+export const receiptKey = (receipt: string): string =>
+  receipt.normalize('NFKC').trim().toUpperCase();
 
 export interface KnownReceipt {
   receipt: string;
@@ -178,9 +207,14 @@ export interface PlannedRow {
 const RECEIPT_TOKEN = /[A-Z0-9]{8,14}/g;
 
 /** Decides, row by row, what happens to a freshly read statement: payment, duplicate, reversal pair, excluded or parked. */
-export function planImport(rows: readonly ParsedRow[], known: ReadonlyMap<string, KnownReceipt>): PlannedRow[] {
+export function planImport(
+  rows: readonly ParsedRow[],
+  known: ReadonlyMap<string, KnownReceipt>,
+): PlannedRow[] {
   const seen = new Map<string, KnownReceipt>(known);
-  const order = rows.map((r, i) => ({ r, i })).sort((a, b) => a.r.completedAt - b.r.completedAt || a.i - b.i);
+  const order = rows
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => a.r.completedAt - b.r.completedAt || a.i - b.i);
   const planned = new Map<number, PlannedRow>();
   const reversedReceipts = new Set<string>();
 
@@ -189,7 +223,9 @@ export function planImport(rows: readonly ParsedRow[], known: ReadonlyMap<string
     const prior = seen.get(key);
     if (prior) {
       const same =
-        prior.amountCents === r.amountCents && canonicalKey(prior.account) === canonicalKey(r.account) && prior.completedAt === r.completedAt;
+        prior.amountCents === r.amountCents &&
+        canonicalKey(prior.account) === canonicalKey(r.account) &&
+        prior.completedAt === r.completedAt;
       planned.set(r.lineNo, {
         row: r,
         state: 'excluded',
@@ -211,23 +247,53 @@ export function planImport(rows: readonly ParsedRow[], known: ReadonlyMap<string
         planned.set(r.lineNo, { row: r, state: 'new', note: '' });
         break;
       case 'failed':
-        planned.set(r.lineNo, { row: r, state: 'excluded', excludeReason: 'failed', note: `Status “${r.statusRaw}”: no money was received.` });
+        planned.set(r.lineNo, {
+          row: r,
+          state: 'excluded',
+          excludeReason: 'failed',
+          note: `Status “${r.statusRaw}”: no money was received.`,
+        });
         break;
       case 'zero':
-        planned.set(r.lineNo, { row: r, state: 'excluded', excludeReason: 'zero', note: 'The amount is zero.' });
+        planned.set(r.lineNo, {
+          row: r,
+          state: 'excluded',
+          excludeReason: 'zero',
+          note: 'The amount is zero.',
+        });
         break;
       case 'money_out':
-        planned.set(r.lineNo, { row: r, state: 'excluded', excludeReason: 'money_out', note: 'Money out of the paybill (a charge or a payout), not a customer payment.' });
+        planned.set(r.lineNo, {
+          row: r,
+          state: 'excluded',
+          excludeReason: 'money_out',
+          note: 'Money out of the paybill (a charge or a payout), not a customer payment.',
+        });
         break;
       case 'unknown_status':
-        planned.set(r.lineNo, { row: r, state: 'parked', parkReason: 'unknown_status', note: `The status “${r.statusRaw}” is not one the app knows. Held for a person.` });
+        planned.set(r.lineNo, {
+          row: r,
+          state: 'parked',
+          parkReason: 'unknown_status',
+          note: `The status “${r.statusRaw}” is not one the app knows. Held for a person.`,
+        });
         break;
       case 'reversed':
-        planned.set(r.lineNo, { row: r, state: 'excluded', excludeReason: 'reversed', note: `Status “${r.statusRaw}”: this payment was reversed.` });
+        planned.set(r.lineNo, {
+          row: r,
+          state: 'excluded',
+          excludeReason: 'reversed',
+          note: `Status “${r.statusRaw}”: this payment was reversed.`,
+        });
         reversedReceipts.add(key);
         break;
       case 'reversal':
-        planned.set(r.lineNo, { row: r, state: 'parked', parkReason: 'reversal_unlinked', note: 'A reversal with no original found.' });
+        planned.set(r.lineNo, {
+          row: r,
+          state: 'parked',
+          parkReason: 'reversal_unlinked',
+          note: 'A reversal with no original found.',
+        });
         break;
     }
   }
@@ -253,7 +319,11 @@ export function planImport(rows: readonly ParsedRow[], known: ReadonlyMap<string
       for (const cand of seen.values()) {
         const ck = receiptKey(cand.receipt);
         if (ck === self || claimed.has(ck) || cand.completedAt > r.completedAt) continue;
-        if (cand.amountCents !== -r.amountCents || canonicalKey(cand.account) !== canonicalKey(r.account)) continue;
+        if (
+          cand.amountCents !== -r.amountCents ||
+          canonicalKey(cand.account) !== canonicalKey(r.account)
+        )
+          continue;
         if (!best || cand.completedAt > best.completedAt) best = cand;
       }
       if (best) {

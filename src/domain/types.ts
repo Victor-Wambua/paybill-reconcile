@@ -5,15 +5,10 @@ export type RuleId = 'exact' | 'normalised' | 'amount_date' | 'phone' | 'name' |
 export type RowState = 'new' | 'unmatched' | 'suggested' | 'matched' | 'parked' | 'excluded';
 
 export type ExcludeReason =
-  | 'failed'
-  | 'zero'
-  | 'money_out'
-  | 'duplicate'
-  | 'reversed'
-  | 'reversal'
-  | 'not_ours';
+  'failed' | 'zero' | 'money_out' | 'duplicate' | 'reversed' | 'reversal' | 'not_ours';
 
-export type ParkReason = 'unknown_status' | 'reversal_unlinked' | 'reversal_original_closed' | 'parked_by_person';
+export type ParkReason =
+  'unknown_status' | 'reversal_unlinked' | 'reversal_original_closed' | 'parked_by_person';
 
 export type DecisionAction =
   | 'auto_accept'

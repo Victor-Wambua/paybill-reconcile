@@ -1,11 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { AppError } from '../src/engine/errors';
-import { csvText, file, loadOwed, loadStatement, makeService, memoryStore, statementRequest, statementRow, STATEMENT_HEADERS } from './harness';
+import {
+  csvText,
+  file,
+  loadOwed,
+  loadStatement,
+  makeService,
+  memoryStore,
+  statementRequest,
+  statementRow,
+  STATEMENT_HEADERS,
+} from './harness';
 
 async function matchedPeriod() {
   const t = await makeService();
   await loadOwed(t.svc);
-  await loadStatement(t.svc, [statementRow({ receipt: 'E1', account: 'ZF1042' }), statementRow({ receipt: 'F1', account: 'ZF1044', paid: '10.00' }), statementRow({ receipt: 'U1', account: 'nope', paid: '12.00' })]);
+  await loadStatement(t.svc, [
+    statementRow({ receipt: 'E1', account: 'ZF1042' }),
+    statementRow({ receipt: 'F1', account: 'ZF1044', paid: '10.00' }),
+    statementRow({ receipt: 'U1', account: 'nope', paid: '12.00' }),
+  ]);
   t.svc.runMatching();
   return t;
 }
@@ -37,7 +51,9 @@ describe('closing a period', () => {
     expect(() => svc.runMatching()).toThrow(/closed/);
     await expect(svc.closePeriod({ note: '', controlNote: '' })).rejects.toThrow(/already closed/);
     const text = csvText([STATEMENT_HEADERS, statementRow({ receipt: 'Z9' })]);
-    const e = await svc.importStatement(statementRequest(text, { periodId: svc.getState().currentPeriodId })).catch((x: unknown) => x);
+    const e = await svc
+      .importStatement(statementRequest(text, { periodId: svc.getState().currentPeriodId }))
+      .catch((x: unknown) => x);
     expect((e as AppError).code).toBe('period_closed');
   });
 
@@ -56,10 +72,18 @@ describe('closing a period', () => {
   it('requires a reason when the statement total differs from the control total', async () => {
     const { svc } = await makeService();
     await loadOwed(svc);
-    await loadStatement(svc, [statementRow({ receipt: 'E1', account: 'ZF1042' })], { controlTotalCents: 300000, controlNote: 'Page missing' });
+    await loadStatement(svc, [statementRow({ receipt: 'E1', account: 'ZF1042' })], {
+      controlTotalCents: 300000,
+      controlNote: 'Page missing',
+    });
     svc.runMatching();
-    await expect(svc.closePeriod({ note: '', controlNote: '' })).rejects.toThrow(/differs from the total you entered/);
-    expect((await svc.closePeriod({ note: '', controlNote: 'Known gap, chasing the missing page' })).status).toBe('closed');
+    await expect(svc.closePeriod({ note: '', controlNote: '' })).rejects.toThrow(
+      /differs from the total you entered/,
+    );
+    expect(
+      (await svc.closePeriod({ note: '', controlNote: 'Known gap, chasing the missing page' }))
+        .status,
+    ).toBe('closed');
   });
 });
 
@@ -85,12 +109,32 @@ describe('what changed since the last period', () => {
     const { svc } = await matchedPeriod();
     expect((await svc.reconciliation()).changes).toBeNull();
     await svc.closePeriod({ note: '', controlNote: '' });
-    await loadStatement(svc, [statementRow({ receipt: 'D1', account: 'ZF1043', paid: '1800.00', time: '2026-12-03 10:00:00' })], {}, 'dec.csv');
+    await loadStatement(
+      svc,
+      [
+        statementRow({
+          receipt: 'D1',
+          account: 'ZF1043',
+          paid: '1800.00',
+          time: '2026-12-03 10:00:00',
+        }),
+      ],
+      {},
+      'dec.csv',
+    );
     svc.runMatching();
     const r = await svc.reconciliation();
     expect(r.period.label).toBe('December 2026');
-    expect(r.changes).toMatchObject({ previousLabel: 'November 2026', rowsPrevious: 3, rowsCurrent: 1 });
-    expect(r.changes?.items.find((i) => i.label === 'Matched on their own')).toEqual({ label: 'Matched on their own', previousCents: 250000, currentCents: 180000 });
+    expect(r.changes).toMatchObject({
+      previousLabel: 'November 2026',
+      rowsPrevious: 3,
+      rowsCurrent: 1,
+    });
+    expect(r.changes?.items.find((i) => i.label === 'Matched on their own')).toEqual({
+      label: 'Matched on their own',
+      previousCents: 250000,
+      currentCents: 180000,
+    });
   });
 });
 
@@ -137,7 +181,9 @@ describe('persistence and reset', () => {
     await svc.resetAll();
     expect(store.bytes).toBeNull();
     expect(svc.getState()).toMatchObject({ counts: { accounts: 0, rows: 0 }, periods: [] });
-    const fresh = await svc.inspectStatement(file('s.csv', csvText([STATEMENT_HEADERS, statementRow({})])));
+    const fresh = await svc.inspectStatement(
+      file('s.csv', csvText([STATEMENT_HEADERS, statementRow({})])),
+    );
     expect(fresh.suggestion.fromSaved).toBe(false);
     expect(svc.auditLog(5).map((e) => e.event)).toEqual(['reset']);
   });

@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { maskPhone } from '../domain/normalize';
 import type { AppState } from '../engine/api';
 import { engine, EngineError } from '../engine/client';
@@ -20,6 +29,7 @@ export interface Ctx {
   busy: string | null;
   run: <T>(label: string, fn: () => Promise<T>) => Promise<T>;
   fatal: string | null;
+  message: string;
   engine: typeof engine;
 }
 
@@ -119,32 +129,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
       busy,
       run,
       fatal,
+      message,
       engine,
     }),
-    [app, revision, fullPhone, ensure, refresh, announce, busy, run, fatal],
+    [app, revision, fullPhone, ensure, refresh, announce, busy, run, fatal, message],
   );
 
-  return (
-    <C.Provider value={value}>
-      {children}
-      <div role="status" aria-live="polite" className="sr-only">
-        {message}
-      </div>
-    </C.Provider>
-  );
+  return <C.Provider value={value}>{children}</C.Provider>;
 }
 
 /** Reads something from the engine and reads it again after every change. */
-export function useEngineQuery<T>(fn: () => Promise<T>, deps: unknown[], enabled = true): { data: T | null; error: string | null; loading: boolean } {
+export function useEngineQuery<T>(
+  fn: () => Promise<T>,
+  deps: unknown[],
+  enabled = true,
+): { data: T | null; error: string | null; loading: boolean } {
   const { revision, ready } = useApp();
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useEffect(() => {
+    fnRef.current = fn;
+  });
   useEffect(() => {
     if (!ready || !enabled) return;
     let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- shows the loading state while the read starts
     setLoading(true);
     fnRef
       .current()

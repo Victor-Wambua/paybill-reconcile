@@ -3,7 +3,14 @@ import initSqlJs from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm.wasm?url';
 import { clearSnapshot, loadSnapshot, saveSnapshot } from '../lib/idb';
 import { AppError, mapDbError } from './errors';
-import { EXPOSED, type Exposed, type ProgressMessage, type ReadyMessage, type Request, type Response } from './protocol';
+import {
+  EXPOSED,
+  type Exposed,
+  type ProgressMessage,
+  type ReadyMessage,
+  type Request,
+  type Response,
+} from './protocol';
 import { ReconService } from './service';
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
@@ -38,7 +45,13 @@ scope.addEventListener('message', async (event: MessageEvent<Request | { type: '
     if (!EXPOSED.includes(method)) throw new AppError('invalid', 'Unknown request.');
     const svc = await start();
     const fn = svc[method as Exposed] as (...a: unknown[]) => unknown;
-    const callArgs = method === 'runMatching' ? [(stage: string, done: number, total: number) => scope.postMessage({ id, progress: { stage, done, total } } satisfies ProgressMessage)] : args;
+    const callArgs =
+      method === 'runMatching'
+        ? [
+            (stage: string, done: number, total: number) =>
+              scope.postMessage({ id, progress: { stage, done, total } } satisfies ProgressMessage),
+          ]
+        : args;
     const result = await fn.apply(svc, callArgs);
     reply({ id, ok: true, result });
   } catch (e) {
@@ -51,6 +64,9 @@ start().then(
   () => scope.postMessage({ ready: true } satisfies ReadyMessage),
   (e: unknown) => {
     const err = e instanceof AppError ? e : mapDbError(e);
-    scope.postMessage({ ready: false, error: { code: err.code, message: err.message } } satisfies ReadyMessage);
+    scope.postMessage({
+      ready: false,
+      error: { code: err.code, message: err.message },
+    } satisfies ReadyMessage);
   },
 );

@@ -1,5 +1,12 @@
 import type { ReconService } from './service';
-import type { Exposed, ProgressMessage, ReadyMessage, Request, Response, WireError } from './protocol';
+import type {
+  Exposed,
+  ProgressMessage,
+  ReadyMessage,
+  Request,
+  Response,
+  WireError,
+} from './protocol';
 
 export class EngineError extends Error {
   constructor(
@@ -49,7 +56,9 @@ export class Engine {
           return;
         }
         if ('progress' in msg) {
-          this.pending.get(msg.id)?.progress?.(msg.progress.stage, msg.progress.done, msg.progress.total);
+          this.pending
+            .get(msg.id)
+            ?.progress?.(msg.progress.stage, msg.progress.done, msg.progress.total);
           return;
         }
         const p = this.pending.get(msg.id);
@@ -59,7 +68,10 @@ export class Engine {
         else p.reject(toError(msg.error));
       };
       worker.onerror = () => {
-        const err = new EngineError('internal', 'The matching engine could not start in this browser.');
+        const err = new EngineError(
+          'internal',
+          'The matching engine could not start in this browser.',
+        );
         reject(err);
         for (const p of this.pending.values()) p.reject(err);
         this.pending.clear();
@@ -72,11 +84,19 @@ export class Engine {
     return this.send(method, args, undefined);
   }
 
-  async callWithProgress<K extends Exposed>(method: K, progress: (stage: string, done: number, total: number) => void, ...args: Args<K>): Promise<Result<K>> {
+  async callWithProgress<K extends Exposed>(
+    method: K,
+    progress: (stage: string, done: number, total: number) => void,
+    ...args: Args<K>
+  ): Promise<Result<K>> {
     return this.send(method, args, progress);
   }
 
-  private async send<K extends Exposed>(method: K, args: unknown[], progress: Pending['progress']): Promise<Result<K>> {
+  private async send<K extends Exposed>(
+    method: K,
+    args: unknown[],
+    progress: Pending['progress'],
+  ): Promise<Result<K>> {
     await this.start();
     const worker = this.worker as Worker;
     const id = ++this.seq;

@@ -56,7 +56,8 @@ export const s = {
   },
   errors: {
     generic: 'Something went wrong and nothing was changed. Try again.',
-    engine: 'The matching engine could not start in this browser. Try a current version of Chrome, Firefox or Safari.',
+    engine:
+      'The matching engine could not start in this browser. Try a current version of Chrome, Firefox or Safari.',
   },
   shortcuts: [
     ['j', 'Next payment'],
@@ -73,8 +74,10 @@ export const s = {
   privacy: {
     holds:
       'The browser holds one database in IndexedDB: the statement rows, the customer list, your matches and the decision log, and the column choices you saved. It stays until you clear it or the browser evicts it. There is no automatic expiry.',
-    nothing: 'Nothing is uploaded. The page has no server, no analytics and makes no requests to other sites. The test suite proves that on every run.',
-    phones: 'Phone numbers are masked on screen and in exports. Turning on full numbers affects only what you see and what you export now; it is not remembered.',
+    nothing:
+      'Nothing is uploaded. The page has no server, no analytics and makes no requests to other sites. The test suite proves that on every run.',
+    phones:
+      'Phone numbers are masked on screen and in exports. Turning on full numbers affects only what you see and what you export now; it is not remembered.',
     law: 'A real statement holds names and phone numbers, which are personal data. If you use this with real data, your business has duties under the Data Protection Act 2019: a lawful reason to hold the data, telling people, keeping only what you need, keeping it safe, and deleting it when you are done. The app has no server to breach, but a shared computer can still be opened by the next person who uses it. Not legal advice; confirm with a professional.',
   },
 } as const;

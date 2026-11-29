@@ -148,8 +148,10 @@ export function buildIndex(
     if (nk !== '') push(idx.byName, nk, a.id);
   }
   // Fuzzy search runs over distinct keys; a key shared by two accounts is already ambiguous under rule 2.
-  for (const [key, ids] of idx.byKey) if (ids.length === 1 && ids[0] !== undefined) idx.fuzzy.add(ids[0], key);
-  for (const inv of openInvoices) if (inv.outstandingCents > 0) push(idx.byAmount, inv.outstandingCents, inv);
+  for (const [key, ids] of idx.byKey)
+    if (ids.length === 1 && ids[0] !== undefined) idx.fuzzy.add(ids[0], key);
+  for (const inv of openInvoices)
+    if (inv.outstandingCents > 0) push(idx.byAmount, inv.outstandingCents, inv);
   for (const kp of knownPhones) {
     const set = idx.byPhone.get(kp.phoneKey);
     if (set) set.add(kp.accountId);
@@ -171,7 +173,12 @@ export const exactRule: RuleFn = (row, idx) => {
   const ids = idx.exact.get(row.account);
   if (!ids) return [];
   return ids.map((id) =>
-    one(id, 'exact', 'exact', `${q(row.account)} is exactly the account number ${q(idx.accounts.get(id)?.accountNo ?? '')}.`),
+    one(
+      id,
+      'exact',
+      'exact',
+      `${q(row.account)} is exactly the account number ${q(idx.accounts.get(id)?.accountNo ?? '')}.`,
+    ),
   );
 };
 
@@ -198,16 +205,20 @@ export const normalisedRule: RuleFn = (row, idx) => {
   // Exact matches are rule 1's business; if the text is already exact, this rule adds nothing.
   if (idx.exact.has(row.account)) return [];
   const ambiguous = ids.size > 1;
-  return [...ids].sort((a, b) => a - b).map((id) => {
-    const no = idx.accounts.get(id)?.accountNo ?? '';
-    const base = `${q(row.account)} and ${q(no)} both become ${usedKey} once case, spaces, punctuation and words like ACC are removed.`;
-    return one(
-      id,
-      'normalised',
-      ambiguous ? 'weak' : 'strong',
-      ambiguous ? `${base} ${ids.size} accounts share that form, so it cannot be decided automatically.` : base,
-    );
-  });
+  return [...ids]
+    .sort((a, b) => a - b)
+    .map((id) => {
+      const no = idx.accounts.get(id)?.accountNo ?? '';
+      const base = `${q(row.account)} and ${q(no)} both become ${usedKey} once case, spaces, punctuation and words like ACC are removed.`;
+      return one(
+        id,
+        'normalised',
+        ambiguous ? 'weak' : 'strong',
+        ambiguous
+          ? `${base} ${ids.size} accounts share that form, so it cannot be decided automatically.`
+          : base,
+      );
+    });
 };
 
 function dueDistanceDays(row: PaymentInput, inv: InvoiceRec): number {
@@ -216,7 +227,9 @@ function dueDistanceDays(row: PaymentInput, inv: InvoiceRec): number {
 
 export const amountDateRule: RuleFn = (row, idx) => {
   const window = idx.settings.dateWindowDays;
-  const fits = (idx.byAmount.get(row.amountCents) ?? []).filter((inv) => dueDistanceDays(row, inv) <= window);
+  const fits = (idx.byAmount.get(row.amountCents) ?? []).filter(
+    (inv) => dueDistanceDays(row, inv) <= window,
+  );
   if (fits.length === 0) return [];
   const perAccount = new Map<number, InvoiceRec[]>();
   for (const inv of fits) {
@@ -231,7 +244,10 @@ export const amountDateRule: RuleFn = (row, idx) => {
     .map(([accountId, list]) => {
       const first = list[0] as InvoiceRec;
       const days = dueDistanceDays(row, first);
-      const numbers = list.length === 1 ? `invoice ${first.number}` : `invoices ${list.map((i) => i.number).join(' and ')}`;
+      const numbers =
+        list.length === 1
+          ? `invoice ${first.number}`
+          : `invoices ${list.map((i) => i.number).join(' and ')}`;
       const text = unique
         ? `${formatKes(row.amountCents)} equals the open balance of ${numbers}, due ${days} day${days === 1 ? '' : 's'} from the payment date. No other account has an open invoice for that amount within ${window} days.`
         : `${formatKes(row.amountCents)} equals the open balance of ${numbers}, but ${perAccount.size} accounts have an open invoice for that amount within ${window} days.`;
@@ -327,13 +343,15 @@ export function mergeCandidates(all: Candidate[]): Candidate[] {
   const merged = [...byAccount.values()].map((c) => {
     const ruleCount = new Set(c.evidence.map((e) => e.rule)).size;
     const best = c.evidence.reduce<Confidence>(
-      (acc, e) => (CONFIDENCE_ORDER.indexOf(e.confidence) > CONFIDENCE_ORDER.indexOf(acc) ? e.confidence : acc),
+      (acc, e) =>
+        CONFIDENCE_ORDER.indexOf(e.confidence) > CONFIDENCE_ORDER.indexOf(acc) ? e.confidence : acc,
       'weak',
     );
     // Two independent rules pointing at the same account raise confidence one step, never to "exact".
     return { ...c, confidence: ruleCount >= 2 && best !== 'exact' ? bump(best) : best };
   });
-  const ruleRank = (c: Candidate) => Math.min(...c.evidence.map((e) => RULES.findIndex((r) => r.id === e.rule)));
+  const ruleRank = (c: Candidate) =>
+    Math.min(...c.evidence.map((e) => RULES.findIndex((r) => r.id === e.rule)));
   return merged.sort(
     (a, b) =>
       CONFIDENCE_ORDER.indexOf(b.confidence) - CONFIDENCE_ORDER.indexOf(a.confidence) ||
@@ -360,7 +378,12 @@ export function matchPayment(row: PaymentInput, idx: MatchIndex): MatchOutcome {
     const ev = only.evidence[0] as Evidence;
     return {
       state: 'matched',
-      accepted: { accountId: only.accountId, rule: first.rule, confidence: ev.confidence, reason: ev.text },
+      accepted: {
+        accountId: only.accountId,
+        rule: first.rule,
+        confidence: ev.confidence,
+        reason: ev.text,
+      },
       candidates,
       note: ev.text,
     };

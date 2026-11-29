@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { RULE_BY_ID } from '../../domain/rules';
 import type { Confidence, RuleId } from '../../domain/types';
-import type { AccountOption, CandidateInfo, DecideCommand, RowDetail, RowItem, RowPage, View, ViewCounts } from '../../engine/api';
+import type {
+  AccountOption,
+  CandidateInfo,
+  DecideCommand,
+  RowDetail,
+  RowItem,
+  RowPage,
+  View,
+  ViewCounts,
+} from '../../engine/api';
 import { Callout, ConfBadge, Dialog, Money, PageTitle, Pager, StateLabel } from '../components';
 import { messageOf, useApp, useEngineQuery } from '../context';
 import { amountInputToCents, centsToInput, count, formatNairobi, plural } from '../format';
@@ -14,7 +23,8 @@ const VIEWS: View[] = ['review', 'parked', 'matched', 'excluded', 'all'];
 /** The list's filters survive moving between the queue and a payment. */
 const saved = { view: 'review' as View, search: '', confidence: '' as Confidence | '', page: 0 };
 
-const ruleName = (id: string) => RULE_BY_ID[id as RuleId]?.name ?? (id === 'person' ? 'Chosen by a person' : id);
+const ruleName = (id: string) =>
+  RULE_BY_ID[id as RuleId]?.name ?? (id === 'person' ? 'Chosen by a person' : id);
 
 export function ReviewPage() {
   const app = useApp();
@@ -31,10 +41,25 @@ export function ReviewPage() {
 
   const enabled = app.ready && (app.app?.counts.rows ?? 0) > 0;
   const q = { view, search, page, pageSize: PAGE_SIZE, confidence: confidence || null };
-  const list = useEngineQuery<RowPage>(() => app.engine.call('listRows', q), [view, search, page, confidence], enabled);
+  const list = useEngineQuery<RowPage>(
+    () => app.engine.call('listRows', q),
+    [view, search, page, confidence],
+    enabled,
+  );
   const counts = useEngineQuery<ViewCounts>(() => app.engine.call('viewCounts'), [], enabled);
-  const bulk = useEngineQuery<RowPage>(() => app.engine.call('listRows', { view: 'suggested', search, page: 0, pageSize: 1, confidence: confidence || null }), [search, confidence], enabled && view === 'review');
-  const ids = list.data?.ids ?? [];
+  const bulk = useEngineQuery<RowPage>(
+    () =>
+      app.engine.call('listRows', {
+        view: 'suggested',
+        search,
+        page: 0,
+        pageSize: 1,
+        confidence: confidence || null,
+      }),
+    [search, confidence],
+    enabled && view === 'review',
+  );
+  const ids = useMemo(() => list.data?.ids ?? [], [list.data]);
 
   const open = useCallback((id: number | null) => go('review', id), []);
   const move = useCallback(
@@ -52,7 +77,14 @@ export function ReviewPage() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      if (
+        t &&
+        (t.tagName === 'INPUT' ||
+          t.tagName === 'TEXTAREA' ||
+          t.tagName === 'SELECT' ||
+          t.isContentEditable)
+      )
+        return;
       if (document.querySelector('dialog[open]')) return;
       if (e.key === 'j') move(1);
       else if (e.key === 'k') move(-1);
@@ -73,7 +105,10 @@ export function ReviewPage() {
       <>
         <PageTitle title="Review" />
         <Callout title="Nothing to review yet">
-          <p>Load a statement and the list of accounts, then run matching. The payments that need a person appear here.</p>
+          <p>
+            Load a statement and the list of accounts, then run matching. The payments that need a
+            person appear here.
+          </p>
           <button type="button" className="btn primary" onClick={() => go('data')}>
             Go to Data
           </button>
@@ -104,7 +139,8 @@ export function ReviewPage() {
       <PageTitle title="Review">
         {detailId === null && (
           <p className="hide-sm">
-            Work the payments that need a person. Every decision is logged with your name and a reason, and an undo is a new decision.{' '}
+            Work the payments that need a person. Every decision is logged with your name and a
+            reason, and an undo is a new decision.{' '}
             <button type="button" className="btn quiet small" onClick={() => setHelp(true)}>
               Keyboard shortcuts
             </button>
@@ -183,7 +219,9 @@ export function ReviewPage() {
           <div className="table-wrap">
             <table>
               <caption>
-                {VIEW_LABEL[view]}: <span className="num">{count(from)}</span> to <span className="num">{count(to)}</span> of <span className="num">{count(total)}</span>
+                {VIEW_LABEL[view]}: <span className="num">{count(from)}</span> to{' '}
+                <span className="num">{count(to)}</span> of{' '}
+                <span className="num">{count(total)}</span>
               </caption>
               <thead>
                 <tr>
@@ -206,16 +244,34 @@ export function ReviewPage() {
           </div>
           {total === 0 && !list.loading && (
             <p className="muted" role="status">
-              {search !== '' || confidence !== '' ? 'No payment matches this search. Clear it to see the whole list.' : view === 'review' ? 'Nothing is waiting for a person. Open Reconcile to check the totals.' : 'Nothing here.'}
+              {search !== '' || confidence !== ''
+                ? 'No payment matches this search. Clear it to see the whole list.'
+                : view === 'review'
+                  ? 'Nothing is waiting for a person. Open Reconcile to check the totals.'
+                  : 'Nothing here.'}
             </p>
           )}
-          <Pager page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} label="Pages of the queue" />
+          <Pager
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={total}
+            onPage={setPage}
+            label="Pages of the queue"
+          />
         </section>
 
-        {detailId !== null && <Detail rowId={detailId} ids={ids} onOpen={open} onMove={move} />}
+        {detailId !== null && (
+          <Detail key={detailId} rowId={detailId} ids={ids} onOpen={open} onMove={move} />
+        )}
       </div>
 
-      <BulkDialog open={bulkOpen} onClose={() => setBulkOpen(false)} search={search} confidence={confidence} total={bulk.data?.total ?? 0} />
+      <BulkDialog
+        open={bulkOpen}
+        onClose={() => setBulkOpen(false)}
+        search={search}
+        confidence={confidence}
+        total={bulk.data?.total ?? 0}
+      />
       <Dialog open={help} onClose={() => setHelp(false)} title="Keyboard shortcuts">
         <table>
           <caption className="sr-only">Shortcuts</caption>
@@ -230,7 +286,9 @@ export function ReviewPage() {
             ))}
           </tbody>
         </table>
-        <p className="muted small">Shortcuts work when no text box is focused. On a phone, use the buttons.</p>
+        <p className="muted small">
+          Shortcuts work when no text box is focused. On a phone, use the buttons.
+        </p>
       </Dialog>
     </>
   );
@@ -238,7 +296,9 @@ export function ReviewPage() {
 
 function QueueRow({ r, current }: { r: RowItem; current: boolean }) {
   const { phone } = useApp();
-  const sub = r.topAccountNo ? `${r.topAccountNo}${r.topCustomer ? `, ${r.topCustomer}` : ''}` : null;
+  const sub = r.topAccountNo
+    ? `${r.topAccountNo}${r.topCustomer ? `, ${r.topCustomer}` : ''}`
+    : null;
   return (
     <tr className={current ? 'is-current' : undefined} aria-current={current ? 'true' : undefined}>
       <td className="r">
@@ -246,10 +306,15 @@ function QueueRow({ r, current }: { r: RowItem; current: boolean }) {
       </td>
       <td>
         <a className="row-link" href={href('review', r.id)}>
-          {r.account === '' ? '(no reference)' : r.account.length > 60 ? `${r.account.slice(0, 60)}…` : r.account}
+          {r.account === ''
+            ? '(no reference)'
+            : r.account.length > 60
+              ? `${r.account.slice(0, 60)}…`
+              : r.account}
         </a>
         <span className="cell-sub">
-          <span className="num">{r.receipt}</span> <span className="num">{formatNairobi(r.completedAt)}</span>
+          <span className="num">{r.receipt}</span>{' '}
+          <span className="num">{formatNairobi(r.completedAt)}</span>
         </span>
         {r.name !== '' && (
           <span className="cell-sub">
@@ -262,12 +327,14 @@ function QueueRow({ r, current }: { r: RowItem; current: boolean }) {
       <td className="hide-sm">
         {sub ? (
           <>
-            <span className="mono">{r.topAccountNo}</span> <span className="cell-sub">{r.topCustomer}</span>
+            <span className="mono">{r.topAccountNo}</span>{' '}
+            <span className="cell-sub">{r.topCustomer}</span>
             {r.topConfidence && <ConfBadge level={r.topConfidence} />}
           </>
         ) : r.matchedAccountNo ? (
           <>
-            <span className="mono">{r.matchedAccountNo}</span> <span className="cell-sub">{r.matchedCustomer}</span>
+            <span className="mono">{r.matchedAccountNo}</span>{' '}
+            <span className="cell-sub">{r.matchedCustomer}</span>
           </>
         ) : (
           <span className="muted">None</span>
@@ -275,13 +342,27 @@ function QueueRow({ r, current }: { r: RowItem; current: boolean }) {
       </td>
       <td>
         <StateLabel state={r.state} reason={r.excludeReason} />
-        {r.matchedAccountNo && r.state === 'matched' && <span className="cell-sub show-sm">{r.matchedAccountNo}</span>}
+        {r.matchedAccountNo && r.state === 'matched' && (
+          <span className="cell-sub show-sm">{r.matchedAccountNo}</span>
+        )}
       </td>
     </tr>
   );
 }
 
-function BulkDialog({ open, onClose, search, confidence, total }: { open: boolean; onClose: () => void; search: string; confidence: Confidence | ''; total: number }) {
+function BulkDialog({
+  open,
+  onClose,
+  search,
+  confidence,
+  total,
+}: {
+  open: boolean;
+  onClose: () => void;
+  search: string;
+  confidence: Confidence | '';
+  total: number;
+}) {
   const app = useApp();
   const [why, setWhy] = useState('Bulk accepted after checking the filter');
   const [error, setError] = useState<string | null>(null);
@@ -290,7 +371,11 @@ function BulkDialog({ open, onClose, search, confidence, total }: { open: boolea
     setError(null);
     try {
       await app.run('Accepting', async () => {
-        const r = await app.engine.call('bulkAccept', { view: 'suggested', search, confidence: confidence || null }, why.trim() === '' ? 'Bulk accepted' : why.trim());
+        const r = await app.engine.call(
+          'bulkAccept',
+          { view: 'suggested', search, confidence: confidence || null },
+          why.trim() === '' ? 'Bulk accepted' : why.trim(),
+        );
         await app.refresh();
         const msg = `Accepted ${plural(r.accepted, 'payment')}. ${r.skipped > 0 ? `${plural(r.skipped, 'payment')} left for a person: ${r.skippedReason}` : ''}`;
         setDone(msg);
@@ -315,7 +400,10 @@ function BulkDialog({ open, onClose, search, confidence, total }: { open: boolea
       ) : (
         <>
           <p>
-            This looks at the {plural(total, 'suggestion')} in the current filter and accepts the best suggestion for each one where a single account clearly leads. Rows where two accounts fit about equally stay in the queue. Each acceptance is logged with your name and the reason below.
+            This looks at the {plural(total, 'suggestion')} in the current filter and accepts the
+            best suggestion for each one where a single account clearly leads. Rows where two
+            accounts fit about equally stay in the queue. Each acceptance is logged with your name
+            and the reason below.
           </p>
           <div className="field">
             <label htmlFor="bulk-why">Reason for the log</label>
@@ -323,7 +411,12 @@ function BulkDialog({ open, onClose, search, confidence, total }: { open: boolea
           </div>
           {error && <p className="error-text">{error}</p>}
           <div className="btn-row">
-            <button type="button" className="btn primary" disabled={app.busy !== null} onClick={() => void go_()}>
+            <button
+              type="button"
+              className="btn primary"
+              disabled={app.busy !== null}
+              onClick={() => void go_()}
+            >
               Accept the clear leaders
             </button>
             <button type="button" className="btn" onClick={onClose}>
@@ -346,7 +439,17 @@ const QUICK: Record<'park' | 'not_ours' | 'unmatch' | 'choose' | 'split', string
   split: ['Customer said which invoices', 'Part payment agreed'],
 };
 
-function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; onOpen: (id: number | null) => void; onMove: (d: number) => void }) {
+function Detail({
+  rowId,
+  ids,
+  onOpen,
+  onMove,
+}: {
+  rowId: number;
+  ids: number[];
+  onOpen: (id: number | null) => void;
+  onMove: (d: number) => void;
+}) {
   const app = useApp();
   const detail = useEngineQuery<RowDetail>(() => app.engine.call('getRow', rowId), [rowId]);
   const [mode, setMode] = useState<Mode>(null);
@@ -361,14 +464,8 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
   const [account, setAccount] = useState<AccountOption | null>(null);
 
   useEffect(() => {
-    setMode(null);
-    setWhy('');
-    setWhyError(null);
-    setNote('');
-    setError(null);
-    setAccount(null);
     headingRef.current?.focus();
-  }, [rowId]);
+  }, []);
 
   const submit = useCallback(
     async (cmd: DecideCommand, doneText: string) => {
@@ -383,7 +480,13 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
           setMode(null);
           setWhy('');
           // A payment that has left the queue is replaced on screen by the next one.
-          if (next !== null && (d?.item.state === 'new' || d?.item.state === 'unmatched' || d?.item.state === 'suggested')) onOpen(next);
+          if (
+            next !== null &&
+            (d?.item.state === 'new' ||
+              d?.item.state === 'unmatched' ||
+              d?.item.state === 'suggested')
+          )
+            onOpen(next);
         });
       } catch (e) {
         setError(messageOf(e));
@@ -393,9 +496,24 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
   );
 
   const top = d?.candidates[0];
-  const open = d !== null && !d.periodClosed && (d.item.state === 'new' || d.item.state === 'unmatched' || d.item.state === 'suggested' || d.item.state === 'parked');
+  const open =
+    d !== null &&
+    !d.periodClosed &&
+    (d.item.state === 'new' ||
+      d.item.state === 'unmatched' ||
+      d.item.state === 'suggested' ||
+      d.item.state === 'parked');
   const accept = useCallback(
-    (c: CandidateInfo) => submit({ kind: 'accept', rowId, accountId: c.accountId, why: note.trim() || 'Accepted the suggestion' }, `Accepted. ${c.accountNo} credited.`),
+    (c: CandidateInfo) =>
+      submit(
+        {
+          kind: 'accept',
+          rowId,
+          accountId: c.accountId,
+          why: note.trim() || 'Accepted the suggestion',
+        },
+        `Accepted. ${c.accountNo} credited.`,
+      ),
     [submit, rowId, note],
   );
 
@@ -408,7 +526,14 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
       else if (key === 's' && open && d.item.amountCents > 0) setMode('split');
       else if (key === 'p' && open && d.item.state !== 'parked') setMode('park');
       else if (key === 'n' && open) setMode('not_ours');
-      else if (key === 'u' && !d.periodClosed && (d.item.state === 'matched' || d.item.state === 'parked' || d.item.excludeReason === 'not_ours')) setMode('unmatch');
+      else if (
+        key === 'u' &&
+        !d.periodClosed &&
+        (d.item.state === 'matched' ||
+          d.item.state === 'parked' ||
+          d.item.excludeReason === 'not_ours')
+      )
+        setMode('unmatch');
     };
     window.addEventListener('review-key', on);
     return () => window.removeEventListener('review-key', on);
@@ -450,8 +575,10 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
     }
     setWhyError(null);
     if (mode === 'park') void submit({ kind: 'park', rowId, why }, 'Parked.');
-    else if (mode === 'not_ours') void submit({ kind: 'not_ours', rowId, why }, 'Marked as not ours.');
-    else if (mode === 'unmatch') void submit({ kind: 'unmatch', rowId, why }, 'Undone. The payment is back in the queue.');
+    else if (mode === 'not_ours')
+      void submit({ kind: 'not_ours', rowId, why }, 'Marked as not ours.');
+    else if (mode === 'unmatch')
+      void submit({ kind: 'unmatch', rowId, why }, 'Undone. The payment is back in the queue.');
   }
 
   return (
@@ -463,7 +590,12 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
         <button type="button" className="btn small" onClick={() => onMove(-1)} disabled={idx <= 0}>
           Previous
         </button>
-        <button type="button" className="btn small" onClick={() => onMove(1)} disabled={idx < 0 || idx >= ids.length - 1}>
+        <button
+          type="button"
+          className="btn small"
+          onClick={() => onMove(1)}
+          disabled={idx < 0 || idx >= ids.length - 1}
+        >
           Next
         </button>
         {idx >= 0 && (
@@ -489,7 +621,8 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
       </p>
       {(d.details !== '' || d.statusRaw !== '') && (
         <p className="muted small">
-          Details: {d.details || 'none'} · Status: {d.statusRaw || 'none'} · Line {d.line} of the file
+          Details: {d.details || 'none'} · Status: {d.statusRaw || 'none'} · Line {d.line} of the
+          file
         </p>
       )}
       {it.note !== '' && it.state !== 'matched' && (
@@ -497,10 +630,17 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
           <p>{it.note}</p>
         </Callout>
       )}
-      {d.linkedReceipt && <p>Linked to receipt <span className="mono">{d.linkedReceipt}</span>.</p>}
+      {d.linkedReceipt && (
+        <p>
+          Linked to receipt <span className="mono">{d.linkedReceipt}</span>.
+        </p>
+      )}
       {d.periodClosed && (
         <Callout kind="warn" title="This period is closed">
-          <p>Decisions are frozen. Reopen the period on the Reconcile page, with a reason, to change anything.</p>
+          <p>
+            Decisions are frozen. Reopen the period on the Reconcile page, with a reason, to change
+            anything.
+          </p>
         </Callout>
       )}
       {error && (
@@ -511,16 +651,21 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
 
       {d.match && (
         <div className="panel">
-          <h3>Matched to {d.match.accountNo}, {d.match.customer}</h3>
+          <h3>
+            Matched to {d.match.accountNo}, {d.match.customer}
+          </h3>
           <p>
-            <ConfBadge level={d.match.confidence} /> {ruleName(d.match.rule)} · decided by {d.match.decidedBy === 'auto' ? 'the app, on its own' : d.match.decidedBy}
+            <ConfBadge level={d.match.confidence} /> {ruleName(d.match.rule)} · decided by{' '}
+            {d.match.decidedBy === 'auto' ? 'the app, on its own' : d.match.decidedBy}
           </p>
           <p className="muted">{d.match.reason}</p>
           <h3>Where the money went</h3>
           <ul>
             {d.match.splits.map((sp, i) => (
               <li key={i}>
-                <Money cents={sp.cents} /> {sp.number ? `to invoice ${sp.number}` : 'held as credit'}. <span className="muted">{sp.reason}</span>
+                <Money cents={sp.cents} />{' '}
+                {sp.number ? `to invoice ${sp.number}` : 'held as credit'}.{' '}
+                <span className="muted">{sp.reason}</span>
               </li>
             ))}
           </ul>
@@ -529,11 +674,16 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
 
       {!d.match && d.candidates.length > 0 && (
         <>
-          <h3>{d.candidates.length === 1 ? 'The suggestion' : `${d.candidates.length} suggestions, best first`}</h3>
+          <h3>
+            {d.candidates.length === 1
+              ? 'The suggestion'
+              : `${d.candidates.length} suggestions, best first`}
+          </h3>
           {d.candidates.map((c, i) => (
             <div key={c.accountId} className={`cand${i === 0 ? ' top' : ''}`}>
               <h3>
-                <span className="mono">{c.accountNo}</span> {c.customer} <ConfBadge level={c.confidence} />
+                <span className="mono">{c.accountNo}</span> {c.customer}{' '}
+                <ConfBadge level={c.confidence} />
               </h3>
               <ul className="why-list" aria-label={`Why ${c.accountNo} is suggested`}>
                 {c.evidence.map((e, j) => (
@@ -555,7 +705,12 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
                 </p>
               )}
               {open && it.amountCents > 0 && (
-                <button type="button" className={`btn${i === 0 ? ' primary' : ''}`} disabled={app.busy !== null} onClick={() => void accept(c)}>
+                <button
+                  type="button"
+                  className={`btn${i === 0 ? ' primary' : ''}`}
+                  disabled={app.busy !== null}
+                  onClick={() => void accept(c)}
+                >
                   {i === 0 ? 'Accept this suggestion' : 'Accept this one instead'}
                 </button>
               )}
@@ -566,26 +721,47 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
               <summary>Add a note to the log</summary>
               <div className="field">
                 <label htmlFor={`${id}-note`}>Note (used when you accept)</label>
-                <input id={`${id}-note`} type="text" value={note} onChange={(e) => setNote(e.target.value)} />
+                <input
+                  id={`${id}-note`}
+                  type="text"
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
               </div>
             </details>
           )}
         </>
       )}
       {!d.match && d.candidates.length === 0 && it.amountCents > 0 && it.state !== 'excluded' && (
-        <p className="muted">No account was suggested. Choose one yourself, park the payment, or mark it as not ours.</p>
+        <p className="muted">
+          No account was suggested. Choose one yourself, park the payment, or mark it as not ours.
+        </p>
       )}
 
-      {(open || (!d.periodClosed && (it.state === 'matched' || it.state === 'parked' || it.excludeReason === 'not_ours'))) && (
+      {(open ||
+        (!d.periodClosed &&
+          (it.state === 'matched' ||
+            it.state === 'parked' ||
+            it.excludeReason === 'not_ours'))) && (
         <div className="stack">
           <h3>Other actions</h3>
           <div className="btn-row">
             {open && it.amountCents > 0 && (
               <>
-                <button type="button" className="btn" onClick={() => setMode('choose')} aria-pressed={mode === 'choose'}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setMode('choose')}
+                  aria-pressed={mode === 'choose'}
+                >
                   Choose another account
                 </button>
-                <button type="button" className="btn" onClick={() => setMode('split')} aria-pressed={mode === 'split'}>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setMode('split')}
+                  aria-pressed={mode === 'split'}
+                >
                   Split across invoices
                 </button>
               </>
@@ -600,7 +776,9 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
                 Not ours
               </button>
             )}
-            {(it.state === 'matched' || it.state === 'parked' || it.excludeReason === 'not_ours') && (
+            {(it.state === 'matched' ||
+              it.state === 'parked' ||
+              it.excludeReason === 'not_ours') && (
               <button type="button" className="btn" onClick={() => setMode('unmatch')}>
                 Undo this decision
               </button>
@@ -609,7 +787,13 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
 
           {needsWhy && (
             <div className="panel">
-              <h3>{mode === 'park' ? 'Park this payment' : mode === 'not_ours' ? 'Mark as not ours' : 'Undo this decision'}</h3>
+              <h3>
+                {mode === 'park'
+                  ? 'Park this payment'
+                  : mode === 'not_ours'
+                    ? 'Mark as not ours'
+                    : 'Undo this decision'}
+              </h3>
               <p className="muted small">
                 {mode === 'park'
                   ? 'Parked money stays in the unexplained total until someone resolves it.'
@@ -619,7 +803,16 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
               </p>
               <div className="field">
                 <label htmlFor={`${id}-why`}>Why? (kept in the decision log)</label>
-                <input id={`${id}-why`} ref={whyRef} type="text" value={why} onChange={(e) => setWhy(e.target.value)} aria-invalid={whyError ? true : undefined} aria-describedby={whyError ? `${id}-why-e` : undefined} onKeyDown={(e) => e.key === 'Enter' && confirmSimple()} />
+                <input
+                  id={`${id}-why`}
+                  ref={whyRef}
+                  type="text"
+                  value={why}
+                  onChange={(e) => setWhy(e.target.value)}
+                  aria-invalid={whyError ? true : undefined}
+                  aria-describedby={whyError ? `${id}-why-e` : undefined}
+                  onKeyDown={(e) => e.key === 'Enter' && confirmSimple()}
+                />
                 {whyError && (
                   <span className="error-text" id={`${id}-why-e`}>
                     {whyError}
@@ -634,7 +827,12 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
                 ))}
               </div>
               <div className="btn-row" style={{ marginTop: 12 }}>
-                <button type="button" className="btn primary" disabled={app.busy !== null} onClick={confirmSimple}>
+                <button
+                  type="button"
+                  className="btn primary"
+                  disabled={app.busy !== null}
+                  onClick={confirmSimple}
+                >
                   {mode === 'park' ? 'Park' : mode === 'not_ours' ? 'Mark as not ours' : 'Undo'}
                 </button>
                 <button type="button" className="btn" onClick={() => setMode(null)}>
@@ -649,7 +847,9 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
               mode={mode}
               rowId={rowId}
               amountCents={it.amountCents}
-              initial={top ? { id: top.accountId, accountNo: top.accountNo, customer: top.customer } : null}
+              initial={
+                top ? { id: top.accountId, accountNo: top.accountNo, customer: top.customer } : null
+              }
               account={account}
               setAccount={setAccount}
               onCancel={() => setMode(null)}
@@ -668,7 +868,8 @@ function Detail({ rowId, ids, onOpen, onMove }: { rowId: number; ids: number[]; 
           {d.history.map((h) => (
             <li key={h.id}>
               <strong>{h.action.replace('_', ' ')}</strong>
-              {h.accountNo ? ` · ${h.accountNo}` : ''} · {h.who === 'auto' ? 'the app' : h.who} · {formatNairobi(h.at)}
+              {h.accountNo ? ` · ${h.accountNo}` : ''} · {h.who === 'auto' ? 'the app' : h.who} ·{' '}
+              {formatNairobi(h.at)}
               <br />
               <span className="muted">{h.why}</span>
             </li>
@@ -708,7 +909,11 @@ function ChoosePanel({
   const [whyError, setWhyError] = useState<string | null>(null);
   const [lines, setLines] = useState<Record<number, string>>({});
   const chosen = account ?? (mode === 'split' ? initial : null);
-  const statement = useEngineQuery(() => app.engine.call('customerStatement', (chosen as AccountOption).id), [chosen?.id], chosen !== null);
+  const statement = useEngineQuery(
+    () => app.engine.call('customerStatement', (chosen as AccountOption).id),
+    [chosen?.id],
+    chosen !== null,
+  );
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -716,12 +921,16 @@ function ChoosePanel({
   }, []);
   useEffect(() => {
     if (text.trim().length < 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears the list when the search text is too short
       setOptions([]);
       return;
     }
     let alive = true;
     const t = setTimeout(() => {
-      app.engine.call('searchAccounts', text).then((o) => alive && setOptions(o), () => undefined);
+      app.engine.call('searchAccounts', text).then(
+        (o) => alive && setOptions(o),
+        () => undefined,
+      );
     }, 150);
     return () => {
       alive = false;
@@ -741,11 +950,18 @@ function ChoosePanel({
       if (take > 0) rest[inv.id] = centsToInput(take);
       left -= take;
     }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fills the split lines once the account's invoices have arrived
     setLines(rest);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statement.data, mode]);
 
-  const parsed = open.map((i) => ({ inv: i, cents: lines[i.id] === undefined || lines[i.id] === '' ? 0 : amountInputToCents(lines[i.id] as string) }));
+  const parsed = open.map((i) => ({
+    inv: i,
+    cents:
+      lines[i.id] === undefined || lines[i.id] === ''
+        ? 0
+        : amountInputToCents(lines[i.id] as string),
+  }));
   const invalid = parsed.some((p) => p.cents === null);
   const placed = parsed.reduce((sum, p) => sum + (p.cents ?? 0), 0);
   const credit = amountCents - placed;
@@ -759,20 +975,38 @@ function ChoosePanel({
     }
     setWhyError(null);
     if (mode === 'choose') {
-      onSubmit({ kind: 'choose_account', rowId, accountId: chosen.id, why }, `Matched to ${chosen.accountNo}.`);
+      onSubmit(
+        { kind: 'choose_account', rowId, accountId: chosen.id, why },
+        `Matched to ${chosen.accountNo}.`,
+      );
       return;
     }
-    const splits: { invoiceId: number | null; cents: number }[] = parsed.filter((p) => (p.cents ?? 0) > 0).map((p) => ({ invoiceId: p.inv.id, cents: p.cents as number }));
+    const splits: { invoiceId: number | null; cents: number }[] = parsed
+      .filter((p) => (p.cents ?? 0) > 0)
+      .map((p) => ({ invoiceId: p.inv.id, cents: p.cents as number }));
     if (credit > 0) splits.push({ invoiceId: null, cents: credit });
-    onSubmit({ kind: 'split', rowId, accountId: chosen.id, splits, why }, `Split across ${splits.length} lines for ${chosen.accountNo}.`);
+    onSubmit(
+      { kind: 'split', rowId, accountId: chosen.id, splits, why },
+      `Split across ${splits.length} lines for ${chosen.accountNo}.`,
+    );
   }
 
   return (
     <div className="panel">
       <h3>{mode === 'choose' ? 'Choose another account' : 'Split across invoices'}</h3>
       <div className="field">
-        <label htmlFor={`${id}-find`}>{chosen ? 'Change the account' : 'Find the account by number or customer name'}</label>
-        <input id={`${id}-find`} ref={searchRef} type="search" autoComplete="off" inputMode="search" value={text} onChange={(e) => setText(e.target.value)} />
+        <label htmlFor={`${id}-find`}>
+          {chosen ? 'Change the account' : 'Find the account by number or customer name'}
+        </label>
+        <input
+          id={`${id}-find`}
+          ref={searchRef}
+          type="search"
+          autoComplete="off"
+          inputMode="search"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
       </div>
       {options.length > 0 && (
         <ul className="options" aria-label="Matching accounts">
@@ -792,11 +1026,16 @@ function ChoosePanel({
           ))}
         </ul>
       )}
-      {text.trim().length >= 2 && options.length === 0 && <p className="muted small">No account found for “{text}”.</p>}
+      {text.trim().length >= 2 && options.length === 0 && (
+        <p className="muted small">No account found for “{text}”.</p>
+      )}
       {chosen && (
         <>
           <p>
-            Account <strong className="mono">{chosen.accountNo}</strong>, {chosen.customer}. {open.length === 0 ? 'It has no open invoice, so the payment will be held as credit.' : `${plural(open.length, 'open invoice')}.`}
+            Account <strong className="mono">{chosen.accountNo}</strong>, {chosen.customer}.{' '}
+            {open.length === 0
+              ? 'It has no open invoice, so the payment will be held as credit.'
+              : `${plural(open.length, 'open invoice')}.`}
           </p>
           {mode === 'split' && open.length > 0 && (
             <>
@@ -813,24 +1052,55 @@ function ChoosePanel({
                         Owed <Money cents={inv.outstandingCents} />
                       </span>
                     </div>
-                    <input id={`${id}-i${inv.id}`} type="text" inputMode="decimal" autoComplete="off" enterKeyHint="done" value={val} aria-invalid={bad || undefined} onChange={(e) => setLines({ ...lines, [inv.id]: e.target.value })} />
+                    <input
+                      id={`${id}-i${inv.id}`}
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      enterKeyHint="done"
+                      value={val}
+                      aria-invalid={bad || undefined}
+                      onChange={(e) => setLines({ ...lines, [inv.id]: e.target.value })}
+                    />
                   </div>
                 );
               })}
               <p role="status" aria-live="polite">
                 Placed on invoices <Money cents={placed} /> of <Money cents={amountCents} />.{' '}
-                {invalid ? <span className="error-text">Enter amounts such as 1500 or 1500.50.</span> : over ? <span className="error-text">Invoice {over.inv.number} is only owed {over.inv.outstandingCents / 100}.</span> : credit < 0 ? <span className="error-text">The lines are more than the payment.</span> : credit > 0 ? <>The remaining <Money cents={credit} /> is held as credit.</> : 'Nothing is left over.'}
+                {invalid ? (
+                  <span className="error-text">Enter amounts such as 1500 or 1500.50.</span>
+                ) : over ? (
+                  <span className="error-text">
+                    Invoice {over.inv.number} is only owed {over.inv.outstandingCents / 100}.
+                  </span>
+                ) : credit < 0 ? (
+                  <span className="error-text">The lines are more than the payment.</span>
+                ) : credit > 0 ? (
+                  <>
+                    The remaining <Money cents={credit} /> is held as credit.
+                  </>
+                ) : (
+                  'Nothing is left over.'
+                )}
               </p>
             </>
           )}
           {mode === 'choose' && statement.data && statement.data.invoices.length > 0 && (
             <p className="muted small">
-              Accepting here applies the payment oldest invoice first, or to an invoice whose balance equals the payment.
+              Accepting here applies the payment oldest invoice first, or to an invoice whose
+              balance equals the payment.
             </p>
           )}
           <div className="field">
             <label htmlFor={`${id}-why`}>Why? (kept in the decision log)</label>
-            <input id={`${id}-why`} type="text" value={why} onChange={(e) => setWhy(e.target.value)} aria-invalid={whyError ? true : undefined} aria-describedby={whyError ? `${id}-why-e` : undefined} />
+            <input
+              id={`${id}-why`}
+              type="text"
+              value={why}
+              onChange={(e) => setWhy(e.target.value)}
+              aria-invalid={whyError ? true : undefined}
+              aria-describedby={whyError ? `${id}-why-e` : undefined}
+            />
             {whyError && (
               <span className="error-text" id={`${id}-why-e`}>
                 {whyError}
@@ -847,7 +1117,12 @@ function ChoosePanel({
         </>
       )}
       <div className="btn-row" style={{ marginTop: 12 }}>
-        <button type="button" className="btn primary" disabled={!chosen || busy || (mode === 'split' && (invalid || !!over || credit < 0))} onClick={confirm}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={!chosen || busy || (mode === 'split' && (invalid || !!over || credit < 0))}
+          onClick={confirm}
+        >
           {mode === 'choose' ? 'Match to this account' : 'Save the split'}
         </button>
         <button type="button" className="btn" onClick={onCancel}>

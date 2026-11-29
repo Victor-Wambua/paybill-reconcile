@@ -25,7 +25,12 @@ export interface VisibilitySource {
  * has no earlier worker, so it never counts as an update. Also asks the browser to look for a new worker whenever the
  * tab becomes visible again, so a long-lived tab notices.
  */
-export function watchForUpdate(container: UpdateWatchTarget, registration: UpdateCheck, onUpdate: () => void, doc: VisibilitySource = document): void {
+export function watchForUpdate(
+  container: UpdateWatchTarget,
+  registration: UpdateCheck,
+  onUpdate: () => void,
+  doc: VisibilitySource = document,
+): void {
   const hadController = container.controller !== null;
   let announced = false;
   container.addEventListener('controllerchange', () => {
@@ -42,7 +47,10 @@ export function watchForUpdate(container: UpdateWatchTarget, registration: Updat
  * Shows a bar at the top of the page. The message is added a moment after the bar so that screen readers, which only
  * announce changes inside a live region that already exists, say it aloud. Focus is never moved.
  */
-export function showUpdateBanner(doc: Document, reload: () => void = () => location.reload()): HTMLElement {
+export function showUpdateBanner(
+  doc: Document,
+  reload: () => void = () => location.reload(),
+): HTMLElement {
   const bar = doc.createElement('div');
   bar.className = 'sw-update';
   const message = doc.createElement('p');

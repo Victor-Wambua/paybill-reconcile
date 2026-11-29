@@ -22,8 +22,21 @@ function Logo() {
   return (
     <svg viewBox="0 0 512 512" aria-hidden="true" focusable="false">
       <rect width="512" height="512" rx="96" fill="currentColor" />
-      <path d="M128 392V120h60M128 392h256" stroke="var(--paper)" strokeWidth="26" strokeLinecap="round" fill="none" />
-      <path d="M176 330l64-64 48 48 80-96" stroke="var(--paper)" strokeWidth="34" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path
+        d="M128 392V120h60M128 392h256"
+        stroke="var(--paper)"
+        strokeWidth="26"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path
+        d="M176 330l64-64 48 48 80-96"
+        stroke="var(--paper)"
+        strokeWidth="34"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
     </svg>
   );
 }
@@ -40,38 +53,42 @@ function Shell() {
       <a className="skip" href="#main">
         {s.skip}
       </a>
-      <header className="topbar">
-        <div className="frame">
-          <a className="brand" href={href('home')}>
-            <Logo />
-            {s.appName}
-          </a>
-          <span className="spacer" />
-          {app.app && (
-            <span className="who muted">
-              Working as <strong>{app.app.operator}</strong>
-            </span>
-          )}
+      <header>
+        <div className="topbar">
+          <div className="frame">
+            <a className="brand" href={href('home')}>
+              <Logo />
+              {s.appName}
+            </a>
+            <span className="spacer" />
+            {app.app && (
+              <span className="who muted">
+                Working as <strong>{app.app.operator}</strong>
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="demo-banner">
+          <div className="frame">
+            <p>
+              {s.banner.line}
+              <span className="hide-xs"> {s.banner.lineMore}</span>
+            </p>
+            <button type="button" className="btn small" onClick={() => setDetails(true)}>
+              {s.banner.details}
+            </button>
+          </div>
         </div>
       </header>
-      <div className="demo-banner">
-        <div className="frame">
-          <p>
-            {s.banner.line}
-            <span className="hide-xs"> {s.banner.lineMore}</span>
-          </p>
-          <button type="button" className="btn small" onClick={() => setDetails(true)}>
-            {s.banner.details}
-          </button>
-        </div>
-      </div>
       <nav className="nav" aria-label="Main">
         <ul>
           {NAV.map((n) => (
             <li key={n.page}>
               <a href={href(n.page)} aria-current={route.page === n.page ? 'page' : undefined}>
                 {n.label}
-                {n.page === 'review' && awaiting > 0 && app.app?.matched && <span className="count"> {count(awaiting)}</span>}
+                {n.page === 'review' && awaiting > 0 && app.app?.matched && (
+                  <span className="count"> {count(awaiting)}</span>
+                )}
               </a>
             </li>
           ))}
@@ -79,6 +96,9 @@ function Shell() {
       </nav>
       <main id="main" className={app.busy ? 'busy' : undefined}>
         <div className="frame">
+          <div role="status" aria-live="polite" className="sr-only">
+            {app.message}
+          </div>
           {app.app && !app.app.storage.persisted && (
             <div className="callout warn" role="status">
               <strong>Not saved on this device</strong>

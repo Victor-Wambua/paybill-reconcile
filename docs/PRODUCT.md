@@ -16,11 +16,11 @@ on the exceptions (every close).
 
 ## Users and context
 
-| Persona | Device and place | Connectivity | Needs |
-|---|---|---|---|
-| Accounts clerk or bookkeeper | Laptop, office, spreadsheets | Office wifi, sometimes none | Match thousands of rows fast, work the doubtful ones by keyboard, export the exceptions |
-| Business owner or finance lead | Phone and laptop | Mobile data | The unexplained figure, the exceptions, a one-page summary |
-| Auditor | Laptop | Any | See why each match was made and who decided it |
+| Persona                        | Device and place             | Connectivity                | Needs                                                                                   |
+| ------------------------------ | ---------------------------- | --------------------------- | --------------------------------------------------------------------------------------- |
+| Accounts clerk or bookkeeper   | Laptop, office, spreadsheets | Office wifi, sometimes none | Match thousands of rows fast, work the doubtful ones by keyboard, export the exceptions |
+| Business owner or finance lead | Phone and laptop             | Mobile data                 | The unexplained figure, the exceptions, a one-page summary                              |
+| Auditor                        | Laptop                       | Any                         | See why each match was made and who decided it                                          |
 
 Context of use: month end, a deadline, a statement exported from the paybill portal, a shared office computer. Power
 cuts and patchy data are normal, so the tool must work offline once opened and never lose a half-finished review.
@@ -72,16 +72,16 @@ identity, ageing, exports, period close, local storage in the browser, offline u
 
 ## Assumptions and risks (all unvalidated)
 
-| # | Assumption or risk | How to validate with real users |
-|---|---|---|
-| A1 | Real paybill exports can be mapped to the canonical columns (receipt, time, amount, account, status) by choosing headers | Take three real exports from three businesses and map them without code changes |
-| A2 | Most payment errors are one of: case, spaces, punctuation, a prefix, one wrong or swapped character | Sample 200 real mismatched rows (with the owner's consent) and classify them |
-| A3 | A bookkeeper will accept "suggestion only" for fuzzy matches and not want auto-accept | Watch five clerks work a month; count overrides |
-| A4 | 10,000 rows is a realistic upper bound for one month | Ask five businesses their monthly row counts |
-| A5 | Browser storage is acceptable to the business for a working copy | Ask the owner and the auditor; see the privacy note |
-| A6 | Time zone of the export is Nairobi (UTC+3) | Compare a known payment's time with the phone's SMS time |
-| R1 | Clearing browser data loses the work | Mitigated by exports and the period-close summary; consider a download of the database file |
-| R2 | A user trusts a "strong" match that is wrong | Reasons shown for every match; ambiguity blocks auto-accept |
+| #   | Assumption or risk                                                                                                       | How to validate with real users                                                             |
+| --- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| A1  | Real paybill exports can be mapped to the canonical columns (receipt, time, amount, account, status) by choosing headers | Take three real exports from three businesses and map them without code changes             |
+| A2  | Most payment errors are one of: case, spaces, punctuation, a prefix, one wrong or swapped character                      | Sample 200 real mismatched rows (with the owner's consent) and classify them                |
+| A3  | A bookkeeper will accept "suggestion only" for fuzzy matches and not want auto-accept                                    | Watch five clerks work a month; count overrides                                             |
+| A4  | 10,000 rows is a realistic upper bound for one month                                                                     | Ask five businesses their monthly row counts                                                |
+| A5  | Browser storage is acceptable to the business for a working copy                                                         | Ask the owner and the auditor; see the privacy note                                         |
+| A6  | Time zone of the export is Nairobi (UTC+3)                                                                               | Compare a known payment's time with the phone's SMS time                                    |
+| R1  | Clearing browser data loses the work                                                                                     | Mitigated by exports and the period-close summary; consider a download of the database file |
+| R2  | A user trusts a "strong" match that is wrong                                                                             | Reasons shown for every match; ambiguity blocks auto-accept                                 |
 
 ## Success measures (hypotheses, not results)
 

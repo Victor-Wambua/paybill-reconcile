@@ -5,7 +5,8 @@ export { formatNairobi, formatNairobiDay, formatDay } from '../domain/dates';
 
 const int = new Intl.NumberFormat('en-KE');
 export const count = (n: number): string => int.format(n);
-export const plural = (n: number, one: string, many = `${one}s`): string => `${int.format(n)} ${n === 1 ? one : many}`;
+export const plural = (n: number, one: string, many = `${one}s`): string =>
+  `${int.format(n)} ${n === 1 ? one : many}`;
 
 /** Digits and one decimal point only; whole shillings or shillings and cents. Null when it is not an amount. */
 export function amountInputToCents(text: string): number | null {

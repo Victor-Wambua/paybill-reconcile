@@ -2,7 +2,14 @@
 import type { DateFormat, Zone } from '../domain/dates';
 import type { OwedField, StatementField } from '../domain/mapping';
 import type { AgeingRow, Buckets, Counts } from '../domain/reconcile';
-import type { Confidence, Evidence, ExcludeReason, MatchSettings, RowState, RuleId } from '../domain/types';
+import type {
+  Confidence,
+  Evidence,
+  ExcludeReason,
+  MatchSettings,
+  RowState,
+  RuleId,
+} from '../domain/types';
 
 export interface FileInput {
   name: string;
@@ -25,7 +32,14 @@ export interface AppState {
   operator: string;
   periods: PeriodInfo[];
   currentPeriodId: number | null;
-  counts: { accounts: number; invoices: number; statements: number; rows: number; awaiting: number; unmatched: number };
+  counts: {
+    accounts: number;
+    invoices: number;
+    statements: number;
+    rows: number;
+    awaiting: number;
+    unmatched: number;
+  };
   /** True once matching has been run for the current period. */
   matched: boolean;
   settings: MatchSettings;
@@ -268,7 +282,13 @@ export interface RowDetail {
 export type DecideCommand =
   | { kind: 'accept'; rowId: number; accountId: number; why: string }
   | { kind: 'choose_account'; rowId: number; accountId: number; why: string }
-  | { kind: 'split'; rowId: number; accountId: number; splits: { invoiceId: number | null; cents: number }[]; why: string }
+  | {
+      kind: 'split';
+      rowId: number;
+      accountId: number;
+      splits: { invoiceId: number | null; cents: number }[];
+      why: string;
+    }
   | { kind: 'park'; rowId: number; why: string }
   | { kind: 'not_ours'; rowId: number; why: string }
   | { kind: 'unmatch'; rowId: number; why: string };
@@ -301,7 +321,13 @@ export interface ReconciliationView {
   credits: { accountNo: string; customer: string; cents: number }[];
   /** Matched money by rule. */
   byRule: { rule: string; rows: number; cents: number }[];
-  imports: { filename: string; checksum: string; rowCount: number; totalCents: number; createdAt: number }[];
+  imports: {
+    filename: string;
+    checksum: string;
+    rowCount: number;
+    totalCents: number;
+    createdAt: number;
+  }[];
   integrityProblems: string[];
   changes: ChangesView | null;
 }
@@ -325,10 +351,20 @@ export interface CustomerLine {
 export interface CustomerStatement {
   accountNo: string;
   customer: string;
-  invoices: (InvoiceInfo & { paidCents: number; splits: { receipt: string; at: number; cents: number }[] })[];
+  invoices: (InvoiceInfo & {
+    paidCents: number;
+    splits: { receipt: string; at: number; cents: number }[];
+  })[];
   creditCents: number;
   outstandingCents: number;
-  payments: { rowId: number; receipt: string; at: number; amountCents: number; rule: string; decidedBy: string }[];
+  payments: {
+    rowId: number;
+    receipt: string;
+    at: number;
+    amountCents: number;
+    rule: string;
+    decidedBy: string;
+  }[];
 }
 
 export type ExportKind = 'matched' | 'exceptions' | 'summary' | 'decisions' | 'rejected';

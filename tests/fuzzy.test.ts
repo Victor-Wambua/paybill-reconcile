@@ -18,9 +18,13 @@ describe('singleEdit', () => {
 
   it('is symmetric about whether the strings are one edit apart', () => {
     fc.assert(
-      fc.property(fc.stringMatching(/^[A-Z0-9]{0,8}$/), fc.stringMatching(/^[A-Z0-9]{0,8}$/), (a, b) => {
-        expect(singleEdit(a, b) === null).toBe(singleEdit(b, a) === null);
-      }),
+      fc.property(
+        fc.stringMatching(/^[A-Z0-9]{0,8}$/),
+        fc.stringMatching(/^[A-Z0-9]{0,8}$/),
+        (a, b) => {
+          expect(singleEdit(a, b) === null).toBe(singleEdit(b, a) === null);
+        },
+      ),
     );
   });
 });

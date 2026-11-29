@@ -3,10 +3,83 @@
 // number starts 2540, a prefix no Kenyan number can have. The layout is synthetic and was not checked against
 // any real export.
 
-const FIRST = ['Wanjiru', 'Otieno', 'Achieng', 'Kamau', 'Njeri', 'Mwangi', 'Atieno', 'Kiprop', 'Chebet', 'Omondi', 'Wafula', 'Nyambura', 'Muthoni', 'Kariuki', 'Akinyi', 'Mutua', 'Naliaka', 'Barasa', 'Jepkoech', 'Maina', 'Auma', 'Karanja', 'Wambui', 'Ouma', 'Cheruiyot', 'Nafula', 'Kipchoge', 'Anyango', 'Gitau', 'Zawadi'];
-const LAST = ['Odhiambo', 'Kimani', 'Mutiso', 'Rotich', 'Wekesa', 'Githinji', 'Ndungu', 'Owino', 'Langat', 'Simiyu', 'Kibet', 'Waweru', 'Onyango', 'Macharia', 'Koech', 'Mbugua', 'Ochieng', 'Kirui', 'Nyaga', 'Opiyo', 'Juma', 'Salim', 'Hassan', 'Abdi', 'Mohamed', 'Ali', 'Said', 'Barasa', 'Mwende', 'Kerubo'];
+const FIRST = [
+  'Wanjiru',
+  'Otieno',
+  'Achieng',
+  'Kamau',
+  'Njeri',
+  'Mwangi',
+  'Atieno',
+  'Kiprop',
+  'Chebet',
+  'Omondi',
+  'Wafula',
+  'Nyambura',
+  'Muthoni',
+  'Kariuki',
+  'Akinyi',
+  'Mutua',
+  'Naliaka',
+  'Barasa',
+  'Jepkoech',
+  'Maina',
+  'Auma',
+  'Karanja',
+  'Wambui',
+  'Ouma',
+  'Cheruiyot',
+  'Nafula',
+  'Kipchoge',
+  'Anyango',
+  'Gitau',
+  'Zawadi',
+];
+const LAST = [
+  'Odhiambo',
+  'Kimani',
+  'Mutiso',
+  'Rotich',
+  'Wekesa',
+  'Githinji',
+  'Ndungu',
+  'Owino',
+  'Langat',
+  'Simiyu',
+  'Kibet',
+  'Waweru',
+  'Onyango',
+  'Macharia',
+  'Koech',
+  'Mbugua',
+  'Ochieng',
+  'Kirui',
+  'Nyaga',
+  'Opiyo',
+  'Juma',
+  'Salim',
+  'Hassan',
+  'Abdi',
+  'Mohamed',
+  'Ali',
+  'Said',
+  'Barasa',
+  'Mwende',
+  'Kerubo',
+];
 const PLANS = [150000, 250000, 350000, 500000, 750000];
-const GARBAGE = ['rent', 'payment', 'hello', 'Mama', 'N/A', 'bill', 'internet', 'wifi', 'sent', 'ok'];
+const GARBAGE = [
+  'rent',
+  'payment',
+  'hello',
+  'Mama',
+  'N/A',
+  'bill',
+  'internet',
+  'wifi',
+  'sent',
+  'ok',
+];
 
 /** @param {number} seed */
 function rng(seed) {
@@ -28,7 +101,13 @@ const csvLine = (cells) => cells.map(csvCell).join(',');
 /**
  * @param {{ rows: number, accounts: number, seed: number, monthStart?: string, monthDays?: number }} opts
  */
-export function generate({ rows, accounts: accountCount, seed, monthStart = '2026-11-01', monthDays = 30 }) {
+export function generate({
+  rows,
+  accounts: accountCount,
+  seed,
+  monthStart = '2026-11-01',
+  monthDays = 30,
+}) {
   const rand = rng(seed);
   const int = (n) => Math.floor(rand() * n);
   const pick = (list) => list[int(list.length)];
@@ -58,14 +137,33 @@ export function generate({ rows, accounts: accountCount, seed, monthStart = '202
   const prevMonth = m === 1 ? `${y - 1}-12` : `${y}-${pad(m - 1)}`;
   let inv = 5000;
   for (const a of accounts) {
-    a.invoices.push({ number: `INV-${++inv}`, cents: a.plan, due: `${prevMonth}-05`, month: 'prev' });
-    a.invoices.push({ number: `INV-${++inv}`, cents: a.plan, due: `${y}-${pad(m)}-05`, month: 'cur' });
-    if (chance(0.06)) a.invoices.push({ number: `INV-${++inv}`, cents: 300000, due: `${y}-${pad(m)}-12`, month: 'setup' });
+    a.invoices.push({
+      number: `INV-${++inv}`,
+      cents: a.plan,
+      due: `${prevMonth}-05`,
+      month: 'prev',
+    });
+    a.invoices.push({
+      number: `INV-${++inv}`,
+      cents: a.plan,
+      due: `${y}-${pad(m)}-05`,
+      month: 'cur',
+    });
+    if (chance(0.06))
+      a.invoices.push({
+        number: `INV-${++inv}`,
+        cents: 300000,
+        due: `${y}-${pad(m)}-12`,
+        month: 'setup',
+      });
   }
-  const accountsCsv = [
-    csvLine(['Account No', 'Customer Name', 'Invoice No', 'Amount Due', 'Due Date']),
-    ...accounts.flatMap((a) => a.invoices.map((i) => csvLine([a.accountNo, a.customer, i.number, money(i.cents), i.due]))),
-  ].join('\r\n') + '\r\n';
+  const accountsCsv =
+    [
+      csvLine(['Account No', 'Customer Name', 'Invoice No', 'Amount Due', 'Due Date']),
+      ...accounts.flatMap((a) =>
+        a.invoices.map((i) => csvLine([a.accountNo, a.customer, i.number, money(i.cents), i.due])),
+      ),
+    ].join('\r\n') + '\r\n';
 
   // ---- payments
   const truth = [];
@@ -73,7 +171,9 @@ export function generate({ rows, accounts: accountCount, seed, monthStart = '202
   const used = new Set();
   const receipt = () => {
     for (;;) {
-      const r = 'ZT' + Array.from({ length: 8 }, () => '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[int(34)]).join('');
+      const r =
+        'ZT' +
+        Array.from({ length: 8 }, () => '0123456789ABCDEFGHJKLMNPQRSTUVWXYZ'[int(34)]).join('');
       if (!used.has(r)) {
         used.add(r);
         return r;
@@ -91,7 +191,17 @@ export function generate({ rows, accounts: accountCount, seed, monthStart = '202
   };
   const variants = (no) => {
     const digits = no.slice(2);
-    const options = [no.toLowerCase(), `BB ${digits}`, `BB-${digits}`, `ACC ${no}`, `${no} `, `bb${digits}`, `A/C ${no}`, digits, ` ${no}`];
+    const options = [
+      no.toLowerCase(),
+      `BB ${digits}`,
+      `BB-${digits}`,
+      `ACC ${no}`,
+      `${no} `,
+      `bb${digits}`,
+      `A/C ${no}`,
+      digits,
+      ` ${no}`,
+    ];
     return pick(options);
   };
   const slip = (no) => {
@@ -138,17 +248,32 @@ export function generate({ rows, accounts: accountCount, seed, monthStart = '202
       [account, scenario] = ['', 'amount'];
       amount = cur.cents;
       intent = 'current';
-    } else if (s < 0.87) [account, scenario] = [pick(GARBAGE), known.has(a.phone) ? 'phone' : 'phone-unknown'];
-    else if (s < 0.89) [account, scenario] = [a.customer.split(' ').reverse().join(' ').toLowerCase(), 'name'];
+    } else if (s < 0.87)
+      [account, scenario] = [pick(GARBAGE), known.has(a.phone) ? 'phone' : 'phone-unknown'];
+    else if (s < 0.89)
+      [account, scenario] = [a.customer.split(' ').reverse().join(' ').toLowerCase(), 'name'];
     else {
-      [account, scenario] = [pick([`BB${99000 + int(900)}`, `ZZ${int(9999)}`, 'DONATION', 'x']), 'unknown'];
+      [account, scenario] = [
+        pick([`BB${99000 + int(900)}`, `ZZ${int(9999)}`, 'DONATION', 'x']),
+        'unknown',
+      ];
       phone = `2540${pad(int(100000000), 8)}`;
       name = `${pick(FIRST)} ${pick(LAST)}`;
     }
     if (scenario === 'exact') known.add(a.phone);
     const rcpt = receipt();
     emit(
-      { receipt: rcpt, time: when(), details: 'Pay Bill', status: 'Completed', paid: money(amount), out: '', account, name, phone },
+      {
+        receipt: rcpt,
+        time: when(),
+        details: 'Pay Bill',
+        status: 'Completed',
+        paid: money(amount),
+        out: '',
+        account,
+        name,
+        phone,
+      },
       { receipt: rcpt, scenario, accountNo: scenario === 'unknown' ? null : a.accountNo, intent },
     );
   }
@@ -156,7 +281,20 @@ export function generate({ rows, accounts: accountCount, seed, monthStart = '202
   {
     const a = pick(accounts);
     const rcpt = receipt();
-    emit({ receipt: rcpt, time: when(), details: 'Pay Bill', status: 'Completed', paid: money(a.plan), out: '', account: `${a.accountNo} ${'x'.repeat(300)}`, name: a.customer, phone: a.phone }, { receipt: rcpt, scenario: 'long', accountNo: a.accountNo, intent: 'current' });
+    emit(
+      {
+        receipt: rcpt,
+        time: when(),
+        details: 'Pay Bill',
+        status: 'Completed',
+        paid: money(a.plan),
+        out: '',
+        account: `${a.accountNo} ${'x'.repeat(300)}`,
+        name: a.customer,
+        phone: a.phone,
+      },
+      { receipt: rcpt, scenario: 'long', accountNo: a.accountNo, intent: 'current' },
+    );
   }
   const rest = rows - lines.length;
   const nDup = Math.max(1, Math.round(rows * 0.01));
@@ -165,46 +303,146 @@ export function generate({ rows, accounts: accountCount, seed, monthStart = '202
   const nOut = Math.max(1, Math.round(rows * 0.004));
   const nZero = Math.max(1, Math.round(rows * 0.002));
   for (let i = 0; i < nRev; i++) {
-    const base = lines.filter((l) => truth[lines.indexOf(l)]?.scenario === 'exact' && !l.reversed)[int(50)] ?? lines[0];
+    const base =
+      lines.filter((l) => truth[lines.indexOf(l)]?.scenario === 'exact' && !l.reversed)[int(50)] ??
+      lines[0];
     base.reversed = true;
     const rcpt = receipt();
     const named = i % 5 !== 4;
     emit(
-      { receipt: rcpt, time: base.time.replace(/ .*/, ' 23:50:00'), details: named ? `Reversal of transaction ${base.receipt}` : 'Reversal', status: 'Completed', paid: '', out: base.paid, account: base.account, name: base.name, phone: base.phone },
+      {
+        receipt: rcpt,
+        time: base.time.replace(/ .*/, ' 23:50:00'),
+        details: named ? `Reversal of transaction ${base.receipt}` : 'Reversal',
+        status: 'Completed',
+        paid: '',
+        out: base.paid,
+        account: base.account,
+        name: base.name,
+        phone: base.phone,
+      },
       { receipt: rcpt, scenario: 'reversal', accountNo: null, intent: 'reversal' },
     );
   }
   for (let i = 0; i < nDup; i++) {
     const base = lines[int(Math.max(1, nPay))];
-    emit({ ...row(base) }, { receipt: base.receipt, scenario: 'duplicate', accountNo: null, intent: 'duplicate' });
+    emit(
+      { ...row(base) },
+      { receipt: base.receipt, scenario: 'duplicate', accountNo: null, intent: 'duplicate' },
+    );
   }
   for (let i = 0; i < nFail; i++) {
     const a = pick(accounts);
     const rcpt = receipt();
-    emit({ receipt: rcpt, time: when(), details: 'Pay Bill', status: 'Failed', paid: money(a.plan), out: '', account: a.accountNo, name: a.customer, phone: a.phone }, { receipt: rcpt, scenario: 'failed', accountNo: null, intent: 'failed' });
+    emit(
+      {
+        receipt: rcpt,
+        time: when(),
+        details: 'Pay Bill',
+        status: 'Failed',
+        paid: money(a.plan),
+        out: '',
+        account: a.accountNo,
+        name: a.customer,
+        phone: a.phone,
+      },
+      { receipt: rcpt, scenario: 'failed', accountNo: null, intent: 'failed' },
+    );
   }
   for (let i = 0; i < nOut; i++) {
     const rcpt = receipt();
-    emit({ receipt: rcpt, time: when(), details: i === 0 ? 'Settlement to business bank account' : 'Transaction charge', status: 'Completed', paid: '', out: i === 0 ? '250000.00' : '35.00', account: '', name: '', phone: '' }, { receipt: rcpt, scenario: 'money-out', accountNo: null, intent: 'out' });
+    emit(
+      {
+        receipt: rcpt,
+        time: when(),
+        details: i === 0 ? 'Settlement to business bank account' : 'Transaction charge',
+        status: 'Completed',
+        paid: '',
+        out: i === 0 ? '250000.00' : '35.00',
+        account: '',
+        name: '',
+        phone: '',
+      },
+      { receipt: rcpt, scenario: 'money-out', accountNo: null, intent: 'out' },
+    );
   }
   for (let i = 0; i < nZero; i++) {
     const rcpt = receipt();
-    emit({ receipt: rcpt, time: when(), details: 'Pay Bill', status: 'Completed', paid: '0.00', out: '', account: pick(accounts).accountNo, name: '', phone: '' }, { receipt: rcpt, scenario: 'zero', accountNo: null, intent: 'zero' });
+    emit(
+      {
+        receipt: rcpt,
+        time: when(),
+        details: 'Pay Bill',
+        status: 'Completed',
+        paid: '0.00',
+        out: '',
+        account: pick(accounts).accountNo,
+        name: '',
+        phone: '',
+      },
+      { receipt: rcpt, scenario: 'zero', accountNo: null, intent: 'zero' },
+    );
   }
   // pad with ordinary exact payments so the file has the requested row count
   while (lines.length < rows) {
     const a = pick(accounts);
     const rcpt = receipt();
-    emit({ receipt: rcpt, time: when(), details: 'Pay Bill', status: 'Completed', paid: money(a.invoices.find((x) => x.month === 'cur').cents), out: '', account: a.accountNo, name: a.customer, phone: a.phone }, { receipt: rcpt, scenario: 'exact', accountNo: a.accountNo, intent: 'current' });
+    emit(
+      {
+        receipt: rcpt,
+        time: when(),
+        details: 'Pay Bill',
+        status: 'Completed',
+        paid: money(a.invoices.find((x) => x.month === 'cur').cents),
+        out: '',
+        account: a.accountNo,
+        name: a.customer,
+        phone: a.phone,
+      },
+      { receipt: rcpt, scenario: 'exact', accountNo: a.accountNo, intent: 'current' },
+    );
   }
   void rest;
   // order by time, keep the receipt tie-break stable, then write
-  const order = lines.map((l, i) => i).sort((p, q) => (lines[p].time < lines[q].time ? -1 : lines[p].time > lines[q].time ? 1 : p - q));
+  const order = lines
+    .map((l, i) => i)
+    .sort((p, q) =>
+      lines[p].time < lines[q].time ? -1 : lines[p].time > lines[q].time ? 1 : p - q,
+    );
   const statementCsv =
-    [csvLine(['Receipt No.', 'Completion Time', 'Details', 'Status', 'Paid In', 'Withdrawn', 'Account Reference', 'Payer Name', 'Payer Phone']), ...order.map((i) => {
-      const l = lines[i];
-      return csvLine([l.receipt, l.time, l.details, l.status, l.paid, l.out, l.account, l.name, l.phone]);
-    })].join('\r\n') + '\r\n';
+    [
+      csvLine([
+        'Receipt No.',
+        'Completion Time',
+        'Details',
+        'Status',
+        'Paid In',
+        'Withdrawn',
+        'Account Reference',
+        'Payer Name',
+        'Payer Phone',
+      ]),
+      ...order.map((i) => {
+        const l = lines[i];
+        return csvLine([
+          l.receipt,
+          l.time,
+          l.details,
+          l.status,
+          l.paid,
+          l.out,
+          l.account,
+          l.name,
+          l.phone,
+        ]);
+      }),
+    ].join('\r\n') + '\r\n';
   const orderedTruth = order.map((i) => truth[i]);
-  return { statementCsv, accountsCsv, truth: orderedTruth, accounts: accounts.length, rows: lines.length };
+  return {
+    statementCsv,
+    accountsCsv,
+    truth: orderedTruth,
+    accounts: accounts.length,
+    rows: lines.length,
+  };
 }

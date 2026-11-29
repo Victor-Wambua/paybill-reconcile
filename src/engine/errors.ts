@@ -32,8 +32,23 @@ export class AppError extends Error {
 export function mapDbError(e: unknown): AppError {
   if (e instanceof AppError) return e;
   const msg = e instanceof Error ? e.message : String(e);
-  if (msg.includes('period_closed')) return new AppError('period_closed', 'This period is closed. Reopen it, with a reason, to change it.');
-  if (msg.includes('row_not_open')) return new AppError('row_not_open', 'This payment has already been decided. Undo that decision first.');
-  if (msg.includes('append_only')) return new AppError('integrity', 'The decision log cannot be edited. Record a new decision instead.');
-  return new AppError('internal', 'Something went wrong and nothing was changed. Try again, and export your work if it keeps happening.');
+  if (msg.includes('period_closed'))
+    return new AppError(
+      'period_closed',
+      'This period is closed. Reopen it, with a reason, to change it.',
+    );
+  if (msg.includes('row_not_open'))
+    return new AppError(
+      'row_not_open',
+      'This payment has already been decided. Undo that decision first.',
+    );
+  if (msg.includes('append_only'))
+    return new AppError(
+      'integrity',
+      'The decision log cannot be edited. Record a new decision instead.',
+    );
+  return new AppError(
+    'internal',
+    'Something went wrong and nothing was changed. Try again, and export your work if it keeps happening.',
+  );
 }

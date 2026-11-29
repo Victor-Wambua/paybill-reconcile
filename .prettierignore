@@ -7,3 +7,4 @@ docs/lighthouse
 public/samples
 playwright-report
 test-results
+sw

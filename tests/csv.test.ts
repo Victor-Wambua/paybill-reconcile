@@ -4,11 +4,23 @@ import { MAX_FIELD_CHARS, MAX_ROWS, neutralise, parseCsv, toCsv } from '../src/d
 describe('parseCsv', () => {
   it('reads quotes, escaped quotes, CRLF and a BOM', () => {
     const r = parseCsv('﻿a,b,c\r\n1,"x, y","say ""hi"""\r\n');
-    expect(r).toMatchObject({ ok: true, rows: [['a', 'b', 'c'], ['1', 'x, y', 'say "hi"']] });
+    expect(r).toMatchObject({
+      ok: true,
+      rows: [
+        ['a', 'b', 'c'],
+        ['1', 'x, y', 'say "hi"'],
+      ],
+    });
   });
   it('keeps newlines inside quotes and skips blank lines', () => {
     const r = parseCsv('a,b\n\n"line1\nline2",2\n');
-    expect(r).toMatchObject({ ok: true, rows: [['a', 'b'], ['line1\nline2', '2']] });
+    expect(r).toMatchObject({
+      ok: true,
+      rows: [
+        ['a', 'b'],
+        ['line1\nline2', '2'],
+      ],
+    });
   });
   it('detects semicolon and tab delimiters', () => {
     expect(parseCsv('a;b;c\n1;2;3')).toMatchObject({ ok: true, delimiter: ';' });
@@ -43,7 +55,10 @@ describe('toCsv', () => {
     expect(() => toCsv([[{ n: '=1' }]])).toThrow();
   });
   it('round-trips ordinary tables', () => {
-    const table = [['a', 'b,c'], ['"q"', 'x\ny']];
+    const table = [
+      ['a', 'b,c'],
+      ['"q"', 'x\ny'],
+    ];
     const back = parseCsv(toCsv(table));
     expect(back.ok && back.rows).toEqual(table);
   });

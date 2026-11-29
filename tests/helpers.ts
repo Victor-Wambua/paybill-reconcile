@@ -1,5 +1,12 @@
 import { buildIndex } from '../src/domain/rules';
-import { DEFAULT_SETTINGS, type AccountRec, type InvoiceRec, type KnownPhone, type MatchSettings, type PaymentInput } from '../src/domain/types';
+import {
+  DEFAULT_SETTINGS,
+  type AccountRec,
+  type InvoiceRec,
+  type KnownPhone,
+  type MatchSettings,
+  type PaymentInput,
+} from '../src/domain/types';
 
 export const day = (iso: string): number => Date.parse(`${iso}T09:00:00Z`);
 

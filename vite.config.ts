@@ -12,8 +12,19 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_opts, bundle) {
       const files = Object.keys(bundle).filter((f) => !f.endsWith('.map'));
-      const engine = [...files.filter((f) => LAZY.some((p) => p.test(f))), 'samples/statement.csv', 'samples/accounts.csv'];
-      const shell = ['./', ...files.filter((f) => !LAZY.some((p) => p.test(f))), 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg'];
+      const engine = [
+        ...files.filter((f) => LAZY.some((p) => p.test(f))),
+        'samples/statement.csv',
+        'samples/accounts.csv',
+      ];
+      const shell = [
+        './',
+        ...files.filter((f) => !LAZY.some((p) => p.test(f))),
+        'manifest.webmanifest',
+        'icons/icon-192.png',
+        'icons/icon-512.png',
+        'icons/icon.svg',
+      ];
       const hash = createHash('sha256');
       for (const f of [...shell, ...engine].sort()) hash.update(f);
       const src = readFileSync(new URL('./sw/sw.js', import.meta.url), 'utf8')

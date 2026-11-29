@@ -4,7 +4,8 @@ export const MAX_FILE_CHARS = 20 * 1024 * 1024;
 export const MAX_ROWS = 50_000;
 export const MAX_FIELD_CHARS = 1_000;
 
-export type CsvErrorCode = 'empty' | 'too_large' | 'too_many_rows' | 'unterminated_quote' | 'binary';
+export type CsvErrorCode =
+  'empty' | 'too_large' | 'too_many_rows' | 'unterminated_quote' | 'binary';
 
 export type CsvResult =
   | { ok: true; rows: string[][]; delimiter: string; fieldsTruncated: number }
@@ -38,7 +39,11 @@ export function parseCsv(input: string): CsvResult {
   const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
   if (text.trim() === '') return { ok: false, code: 'empty', message: 'The file is empty.' };
   if (text.includes('\u0000')) {
-    return { ok: false, code: 'binary', message: 'This does not look like a text file. Export the statement as CSV.' };
+    return {
+      ok: false,
+      code: 'binary',
+      message: 'This does not look like a text file. Export the statement as CSV.',
+    };
   }
   const delimiter = pickDelimiter(text);
   const rows: string[][] = [];
@@ -77,17 +82,29 @@ export function parseCsv(input: string): CsvResult {
     } else if (ch === '\n' || ch === '\r') {
       if (ch === '\r' && text[i + 1] === '\n') i++;
       if (!endRow()) {
-        return { ok: false, code: 'too_many_rows', message: `The file has more than ${MAX_ROWS.toLocaleString('en-KE')} rows.` };
+        return {
+          ok: false,
+          code: 'too_many_rows',
+          message: `The file has more than ${MAX_ROWS.toLocaleString('en-KE')} rows.`,
+        };
       }
     } else field += ch;
     i++;
   }
   if (inQuotes) {
-    return { ok: false, code: 'unterminated_quote', message: 'A quoted value is never closed. Check the file for a stray quote mark.' };
+    return {
+      ok: false,
+      code: 'unterminated_quote',
+      message: 'A quoted value is never closed. Check the file for a stray quote mark.',
+    };
   }
   if (field !== '' || row.length > 0) endRow();
   if (rows.length > MAX_ROWS + 1) {
-    return { ok: false, code: 'too_many_rows', message: `The file has more than ${MAX_ROWS.toLocaleString('en-KE')} rows.` };
+    return {
+      ok: false,
+      code: 'too_many_rows',
+      message: `The file has more than ${MAX_ROWS.toLocaleString('en-KE')} rows.`,
+    };
   }
   return { ok: true, rows, delimiter, fieldsTruncated };
 }

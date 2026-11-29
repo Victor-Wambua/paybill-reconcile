@@ -13,7 +13,13 @@ export interface OwedRow {
   phone: string;
 }
 
-export type OwedIssueCode = 'missing_account' | 'missing_invoice' | 'bad_amount' | 'bad_due' | 'duplicate_invoice' | 'name_conflict';
+export type OwedIssueCode =
+  | 'missing_account'
+  | 'missing_invoice'
+  | 'bad_amount'
+  | 'bad_due'
+  | 'duplicate_invoice'
+  | 'name_conflict';
 
 export interface OwedIssue {
   lineNo: number;
@@ -28,7 +34,8 @@ const TEXT: Record<OwedIssueCode, string> = {
   bad_amount: 'The amount due is not a positive number.',
   bad_due: 'The due date could not be read (use YYYY-MM-DD or DD/MM/YYYY).',
   duplicate_invoice: 'This invoice number appears more than once in the file.',
-  name_conflict: 'This account appears with a different customer name earlier; the first name is kept.',
+  name_conflict:
+    'This account appears with a different customer name earlier; the first name is kept.',
 };
 
 export interface OwedSummary {
@@ -40,7 +47,11 @@ export interface OwedSummary {
   totalCents: number;
 }
 
-export function parseOwed(table: readonly (readonly string[])[], mapping: OwedMapping, _format: DateFormat = 'auto'): OwedSummary {
+export function parseOwed(
+  table: readonly (readonly string[])[],
+  mapping: OwedMapping,
+  _format: DateFormat = 'auto',
+): OwedSummary {
   const col = (row: readonly string[], f: OwedField) => {
     const i = mapping.columns[f];
     return i === undefined ? '' : (row[i] ?? '').trim();
@@ -49,7 +60,8 @@ export function parseOwed(table: readonly (readonly string[])[], mapping: OwedMa
   const issues: OwedIssue[] = [];
   const names = new Map<string, string>();
   const invoices = new Set<string>();
-  const fail = (lineNo: number, code: OwedIssueCode, raw: readonly string[]) => issues.push({ lineNo, code, message: TEXT[code], raw: [...raw] });
+  const fail = (lineNo: number, code: OwedIssueCode, raw: readonly string[]) =>
+    issues.push({ lineNo, code, message: TEXT[code], raw: [...raw] });
   table.slice(1).forEach((raw, i) => {
     const lineNo = i + 2;
     const accountNo = col(raw, 'account');
@@ -66,7 +78,15 @@ export function parseOwed(table: readonly (readonly string[])[], mapping: OwedMa
     const first = names.get(accountNo);
     if (first === undefined) names.set(accountNo, customer);
     else if (first !== customer) fail(lineNo, 'name_conflict', raw);
-    rows.push({ lineNo, accountNo, customer: first ?? customer, invoice, amountCents: amount.cents, dueDate: due, phone: col(raw, 'phone') });
+    rows.push({
+      lineNo,
+      accountNo,
+      customer: first ?? customer,
+      invoice,
+      amountCents: amount.cents,
+      dueDate: due,
+      phone: col(raw, 'phone'),
+    });
   });
   const byKey = new Map<string, string[]>();
   for (const no of names.keys()) {

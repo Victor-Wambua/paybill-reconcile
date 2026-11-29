@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { AGEING_BANDS, ageing, ageingBand, buildReconciliation, ReconciliationImbalance, type ReconRow } from '../src/domain/reconcile';
+import {
+  AGEING_BANDS,
+  ageing,
+  ageingBand,
+  buildReconciliation,
+  ReconciliationImbalance,
+  type ReconRow,
+} from '../src/domain/reconcile';
 import type { ExcludeReason, RowState } from '../src/domain/types';
 
 const states: RowState[] = ['new', 'unmatched', 'suggested', 'matched', 'parked', 'excluded'];
-const reasons: ExcludeReason[] = ['failed', 'zero', 'money_out', 'duplicate', 'reversed', 'reversal', 'not_ours'];
+const reasons: ExcludeReason[] = [
+  'failed',
+  'zero',
+  'money_out',
+  'duplicate',
+  'reversed',
+  'reversal',
+  'not_ours',
+];
 
 const rowArb: fc.Arbitrary<ReconRow> = fc.record({
   id: fc.integer({ min: 1, max: 1_000_000 }),
@@ -20,11 +35,15 @@ describe('buildReconciliation', () => {
       fc.property(fc.array(rowArb, { maxLength: 200 }), (rows) => {
         const r = buildReconciliation(rows);
         const b = r.buckets;
-        expect(b.matchedAuto + b.matchedReviewed + b.parked + b.awaiting + b.excluded).toBe(r.totalCents);
+        expect(b.matchedAuto + b.matchedReviewed + b.parked + b.awaiting + b.excluded).toBe(
+          r.totalCents,
+        );
         expect(r.totalCents).toBe(rows.reduce((s, x) => s + x.amountCents, 0));
         expect(Object.values(b.excludedByReason).reduce((s, v) => s + v, 0)).toBe(b.excluded);
         const c = r.counts;
-        expect(c.matchedAuto + c.matchedReviewed + c.parked + c.awaiting + c.excluded).toBe(rows.length);
+        expect(c.matchedAuto + c.matchedReviewed + c.parked + c.awaiting + c.excluded).toBe(
+          rows.length,
+        );
         expect(r.unexplainedCents).toBe(b.parked + b.awaiting);
       }),
       { numRuns: 300 },
@@ -39,7 +58,13 @@ describe('buildReconciliation', () => {
       { id: 5, amountCents: 1600, state: 'parked', excludeReason: null, decidedBy: null },
       { id: 6, amountCents: 3200, state: 'excluded', excludeReason: 'duplicate', decidedBy: null },
     ]);
-    expect(r.buckets).toMatchObject({ awaiting: 300, matchedAuto: 400, matchedReviewed: 800, parked: 1600, excluded: 3200 });
+    expect(r.buckets).toMatchObject({
+      awaiting: 300,
+      matchedAuto: 400,
+      matchedReviewed: 800,
+      parked: 1600,
+      excluded: 3200,
+    });
     expect(r.unexplainedCents).toBe(1900);
     expect(r.buckets.excludedByReason).toEqual({ duplicate: 3200 });
   });

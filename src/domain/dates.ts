@@ -7,8 +7,7 @@ const NAIROBI_OFFSET_MS = 3 * 3_600_000;
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
 export type DateResult =
-  | { ok: true; ms: number }
-  | { ok: false; reason: 'empty' | 'format' | 'range' };
+  { ok: true; ms: number } | { ok: false; reason: 'empty' | 'format' | 'range' };
 
 interface Parts {
   y: number;
@@ -22,7 +21,9 @@ interface Parts {
 const TIME = String.raw`(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?\s*([AaPp][Mm])?)?`;
 const RE_ISO = new RegExp(String.raw`^(\d{4})-(\d{1,2})-(\d{1,2})${TIME}$`);
 const RE_SLASH = new RegExp(String.raw`^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2}|\d{4})${TIME}$`);
-const RE_DMON = new RegExp(String.raw`^(\d{1,2})[\s-]+([A-Za-z]{3})[A-Za-z]*[\s-,]+(\d{4})${TIME}$`);
+const RE_DMON = new RegExp(
+  String.raw`^(\d{1,2})[\s-]+([A-Za-z]{3})[A-Za-z]*[\s-,]+(\d{4})${TIME}$`,
+);
 
 function validate(p: Parts): boolean {
   if (p.mo < 1 || p.mo > 12 || p.d < 1 || p.h > 23 || p.mi > 59 || p.s > 59) return false;
@@ -45,7 +46,11 @@ function toMs(p: Parts, zone: Zone): number {
   return zone === 'nairobi' ? utc - NAIROBI_OFFSET_MS : utc;
 }
 
-export function parseDateTime(raw: string, format: Exclude<DateFormat, 'auto'>, zone: Zone): DateResult {
+export function parseDateTime(
+  raw: string,
+  format: Exclude<DateFormat, 'auto'>,
+  zone: Zone,
+): DateResult {
   const s = raw.normalize('NFKC').trim();
   if (s === '') return { ok: false, reason: 'empty' };
   let parts: Parts | null = null;
@@ -63,7 +68,8 @@ export function parseDateTime(raw: string, format: Exclude<DateFormat, 'auto'>, 
       const y = year.length === 2 ? 2000 + Number(year) : Number(year);
       const a = Number(m[1]);
       const b = Number(m[2]);
-      parts = format === 'dmy' ? { y, mo: b, d: a, h, mi, s: sec } : { y, mo: a, d: b, h, mi, s: sec };
+      parts =
+        format === 'dmy' ? { y, mo: b, d: a, h, mi, s: sec } : { y, mo: a, d: b, h, mi, s: sec };
     }
   } else {
     const m = RE_DMON.exec(s);
@@ -107,7 +113,8 @@ export function detectDateFormat(samples: readonly string[]): DateDetection {
       if (b > 12) monthFirst++;
     }
   }
-  if (iso >= slash && iso >= dmon && iso > 0) return { format: 'iso', ambiguous: false, conflict: false };
+  if (iso >= slash && iso >= dmon && iso > 0)
+    return { format: 'iso', ambiguous: false, conflict: false };
   if (dmon > slash) return { format: 'dmon', ambiguous: false, conflict: false };
   if (dayFirst > 0 && monthFirst > 0) return { format: 'dmy', ambiguous: false, conflict: true };
   if (monthFirst > 0) return { format: 'mdy', ambiguous: false, conflict: false };
@@ -150,9 +157,12 @@ export function formatDay(day: string): string {
   const ms = Date.parse(`${day}T00:00:00Z`);
   return Number.isNaN(ms)
     ? day
-    : new Intl.DateTimeFormat('en-KE', { timeZone: 'UTC', day: '2-digit', month: 'short', year: 'numeric' }).format(
-        new Date(ms),
-      );
+    : new Intl.DateTimeFormat('en-KE', {
+        timeZone: 'UTC',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date(ms));
 }
 
 /** Parses a due date: ISO, or day-first with slashes. Returns YYYY-MM-DD or null. */

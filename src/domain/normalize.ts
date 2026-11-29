@@ -1,12 +1,25 @@
 /** Normalisation of what customers type. Every function here is pure and idempotent. */
 
 /** Words payers put in front of an account number. Compared after punctuation is removed. */
-export const KNOWN_PREFIXES = ['ACCOUNT', 'ACCT', 'ACC', 'AC', 'NUMBER', 'NUM', 'NO', 'REF'] as const;
+export const KNOWN_PREFIXES = [
+  'ACCOUNT',
+  'ACCT',
+  'ACC',
+  'AC',
+  'NUMBER',
+  'NUM',
+  'NO',
+  'REF',
+] as const;
 
 /** Longest first, so that ACCOUNT is not mistaken for ACC plus OUNT. */
 function prefixesLongestFirst(extra: readonly string[]): string[] {
-  const clean = extra.map((p) => p.toUpperCase().replace(/[^A-Z0-9]/g, '')).filter((p) => p.length > 0);
-  return [...new Set([...KNOWN_PREFIXES, ...clean])].sort((a, b) => b.length - a.length || a.localeCompare(b));
+  const clean = extra
+    .map((p) => p.toUpperCase().replace(/[^A-Z0-9]/g, ''))
+    .filter((p) => p.length > 0);
+  return [...new Set([...KNOWN_PREFIXES, ...clean])].sort(
+    (a, b) => b.length - a.length || a.localeCompare(b),
+  );
 }
 
 /**
@@ -14,9 +27,12 @@ function prefixesLongestFirst(extra: readonly string[]): string[] {
  * A prefix is only removed when something of at least two characters remains.
  */
 export function canonicalKey(raw: string, extraPrefixes: readonly string[] = []): string {
-  let s = raw.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let s = raw
+    .normalize('NFKC')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
   const prefixes = prefixesLongestFirst(extraPrefixes);
-  for (let again = true; again; ) {
+  for (let again = true; again;) {
     again = false;
     for (const p of prefixes) {
       if (s.startsWith(p) && s.length - p.length >= 2) {
@@ -50,7 +66,10 @@ export function phoneKey(raw: string): PhoneKey | null {
   const s = raw.normalize('NFKC').replace(/[\s()-]/g, '');
   if (s === '') return null;
   if (/[*xX•]/.test(s)) {
-    const key = s.toUpperCase().replace(/[^0-9*X]/g, '').replace(/[*X]+/g, '*');
+    const key = s
+      .toUpperCase()
+      .replace(/[^0-9*X]/g, '')
+      .replace(/[*X]+/g, '*');
     const digits = key.replace(/\*/g, '');
     return digits.length >= 4 && key.includes('*') ? { key: `M:${key}`, masked: true } : null;
   }

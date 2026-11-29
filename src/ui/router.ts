@@ -9,7 +9,9 @@ export interface Route {
 
 function parse(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-  const page = ['data', 'review', 'reconcile', 'help'].includes(parts[0] ?? '') ? (parts[0] as string) : 'home';
+  const page = ['data', 'review', 'reconcile', 'help'].includes(parts[0] ?? '')
+    ? (parts[0] as string)
+    : 'home';
   return { page, id: parts[1] ?? null };
 }
 
@@ -23,7 +25,8 @@ export function useRoute(): Route {
   return route;
 }
 
-export const href = (page: string, id?: number | string | null): string => (page === 'home' ? '#/' : `#/${page}${id === undefined || id === null ? '' : `/${id}`}`);
+export const href = (page: string, id?: number | string | null): string =>
+  page === 'home' ? '#/' : `#/${page}${id === undefined || id === null ? '' : `/${id}`}`;
 
 export function go(page: string, id?: number | string | null): void {
   window.location.hash = href(page, id);

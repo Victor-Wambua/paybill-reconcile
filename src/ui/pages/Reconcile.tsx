@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { RULE_BY_ID } from '../../domain/rules';
 import type { RuleId } from '../../domain/types';
 import type { CustomerStatement, ExportKind, ReconciliationView } from '../../engine/api';
@@ -8,12 +8,17 @@ import { count, download, formatDay, formatNairobi, plural } from '../format';
 import { go } from '../router';
 import { BUCKET_LABEL, EXCLUDE_LABEL } from '../strings';
 
-const ruleName = (id: string) => RULE_BY_ID[id as RuleId]?.name ?? (id === 'person' ? 'Chosen by a person' : id);
+const ruleName = (id: string) =>
+  RULE_BY_ID[id as RuleId]?.name ?? (id === 'person' ? 'Chosen by a person' : id);
 
 export function ReconcilePage() {
   const app = useApp();
   const enabled = app.ready && (app.app?.counts.rows ?? 0) > 0;
-  const rec = useEngineQuery<ReconciliationView>(() => app.engine.call('reconciliation'), [], enabled);
+  const rec = useEngineQuery<ReconciliationView>(
+    () => app.engine.call('reconciliation'),
+    [],
+    enabled,
+  );
   const [closeOpen, setCloseOpen] = useState(false);
   const [reopenOpen, setReopenOpen] = useState(false);
 
@@ -36,7 +41,10 @@ export function ReconcilePage() {
   return (
     <>
       <PageTitle title="Reconcile">
-        <p>The statement total, split into what is matched, what is waiting and what was excluded. If the parts did not add up to the total, this page would refuse to show them.</p>
+        <p>
+          The statement total, split into what is matched, what is waiting and what was excluded. If
+          the parts did not add up to the total, this page would refuse to show them.
+        </p>
       </PageTitle>
       {periods.length > 1 && (
         <div className="field no-print">
@@ -62,7 +70,10 @@ export function ReconcilePage() {
       {rec.error && (
         <Callout kind="bad" title="No reconciliation is shown">
           <p>{rec.error}</p>
-          <p className="muted">Nothing was changed. Export the exceptions and the decision log if you need them, then reset the demo.</p>
+          <p className="muted">
+            Nothing was changed. Export the exceptions and the decision log if you need them, then
+            reset the demo.
+          </p>
         </Callout>
       )}
       {r && (
@@ -75,7 +86,11 @@ export function ReconcilePage() {
           <Sources r={r} />
           <Customers />
           <Exports period={r.period.label} />
-          <ClosePanel r={r} onClose={() => setCloseOpen(true)} onReopen={() => setReopenOpen(true)} />
+          <ClosePanel
+            r={r}
+            onClose={() => setCloseOpen(true)}
+            onReopen={() => setReopenOpen(true)}
+          />
           <CloseDialog open={closeOpen} onClose={() => setCloseOpen(false)} r={r} />
           <ReopenDialog open={reopenOpen} onClose={() => setReopenOpen(false)} />
         </>
@@ -86,8 +101,29 @@ export function ReconcilePage() {
 
 function Proof({ r }: { r: ReconciliationView }) {
   const b = r.buckets;
-  const pct = (n: number) => (r.totalCents === 0 ? 0 : Math.max(0, (Math.abs(n) / Math.max(1, Math.abs(b.matchedAuto) + Math.abs(b.matchedReviewed) + Math.abs(b.parked) + Math.abs(b.awaiting) + Math.abs(b.excluded))) * 100));
-  const rows: { key: keyof typeof BUCKET_LABEL; cents: number; n: number; flag?: boolean; to?: string }[] = [
+  const pct = (n: number) =>
+    r.totalCents === 0
+      ? 0
+      : Math.max(
+          0,
+          (Math.abs(n) /
+            Math.max(
+              1,
+              Math.abs(b.matchedAuto) +
+                Math.abs(b.matchedReviewed) +
+                Math.abs(b.parked) +
+                Math.abs(b.awaiting) +
+                Math.abs(b.excluded),
+            )) *
+            100,
+        );
+  const rows: {
+    key: keyof typeof BUCKET_LABEL;
+    cents: number;
+    n: number;
+    flag?: boolean;
+    to?: string;
+  }[] = [
     { key: 'matchedAuto', cents: b.matchedAuto, n: r.counts.matchedAuto },
     { key: 'matchedReviewed', cents: b.matchedReviewed, n: r.counts.matchedReviewed },
     { key: 'parked', cents: b.parked, n: r.counts.parked, flag: b.parked !== 0 },
@@ -108,7 +144,7 @@ function Proof({ r }: { r: ReconciliationView }) {
               <th scope="col" className="sr-only">
                 Part
               </th>
-              <th scope="col" className="r">
+              <th scope="col" className="r hide-sm">
                 Rows
               </th>
               <th scope="col" className="r">
@@ -121,8 +157,11 @@ function Proof({ r }: { r: ReconciliationView }) {
               <FragmentRows key={x.key} x={x} r={r} />
             ))}
             <tr className="total">
-              <th scope="row">Statement total</th>
-              <td className="rows">{count(r.rowCount)}</td>
+              <th scope="row">
+                Statement total
+                <span className="cell-sub show-sm num">{count(r.rowCount)} rows</span>
+              </th>
+              <td className="rows hide-sm">{count(r.rowCount)}</td>
               <td>
                 <Money cents={r.totalCents} />
               </td>
@@ -131,9 +170,14 @@ function Proof({ r }: { r: ReconciliationView }) {
         </table>
       </div>
       <p role="status" className="small">
-        <strong>Balanced.</strong> The five parts add up to the statement total, <Money cents={r.totalCents} />, to the cent.
+        <strong>Balanced.</strong> The five parts add up to the statement total,{' '}
+        <Money cents={r.totalCents} />, to the cent.
       </p>
-      <div className="bar no-print" role="img" aria-label={`Proportions: matched on their own ${Math.round(pct(b.matchedAuto))} percent, matched after review ${Math.round(pct(b.matchedReviewed))} percent, parked ${Math.round(pct(b.parked))} percent, awaiting ${Math.round(pct(b.awaiting))} percent, excluded ${Math.round(pct(b.excluded))} percent`}>
+      <div
+        className="bar no-print"
+        role="img"
+        aria-label={`Proportions: matched on their own ${Math.round(pct(b.matchedAuto))} percent, matched after review ${Math.round(pct(b.matchedReviewed))} percent, parked ${Math.round(pct(b.parked))} percent, awaiting ${Math.round(pct(b.awaiting))} percent, excluded ${Math.round(pct(b.excluded))} percent`}
+      >
         <span className="b-auto" style={{ flexGrow: pct(b.matchedAuto) }} />
         <span className="b-reviewed" style={{ flexGrow: pct(b.matchedReviewed) }} />
         <span className="b-parked" style={{ flexGrow: pct(b.parked) }} />
@@ -150,7 +194,11 @@ function Proof({ r }: { r: ReconciliationView }) {
       <div className={`callout ${r.unexplainedCents === 0 ? 'ok' : 'warn'}`}>
         <strong>Unexplained: {formatKesText(r.unexplainedCents)}</strong>
         <p>
-          That is parked plus awaiting a decision, {plural(r.counts.parked + r.counts.awaiting, 'row')}. {r.unexplainedCents === 0 ? 'Every shilling in the statement is accounted for.' : 'It is money the app cannot yet tie to a customer or to a reason.'}{' '}
+          That is parked plus awaiting a decision,{' '}
+          {plural(r.counts.parked + r.counts.awaiting, 'row')}.{' '}
+          {r.unexplainedCents === 0
+            ? 'Every shilling in the statement is accounted for.'
+            : 'It is money the app cannot yet tie to a customer or to a reason.'}{' '}
           {r.counts.awaiting + r.counts.parked > 0 && (
             <button type="button" className="btn quiet small no-print" onClick={() => go('review')}>
               Open the queue
@@ -159,8 +207,12 @@ function Proof({ r }: { r: ReconciliationView }) {
         </p>
       </div>
       <p className="muted small">
-        Money received, with each receipt counted once: <Money cents={r.receivedCents} />. Repeated receipts in the file: <Money cents={r.duplicateCents} />, shown under Excluded.
-        {r.controlDifferenceCents !== null && (r.controlDifferenceCents === 0 ? ' The rows match the total you entered.' : ` The rows differ from the total you entered by ${formatKesText(r.controlDifferenceCents)}; the reason is recorded.`)}
+        Money received, with each receipt counted once: <Money cents={r.receivedCents} />. Repeated
+        receipts in the file: <Money cents={r.duplicateCents} />, shown under Excluded.
+        {r.controlDifferenceCents !== null &&
+          (r.controlDifferenceCents === 0
+            ? ' The rows match the total you entered.'
+            : ` The rows differ from the total you entered by ${formatKesText(r.controlDifferenceCents)}; the reason is recorded.`)}
       </p>
     </section>
   );
@@ -169,16 +221,28 @@ function Proof({ r }: { r: ReconciliationView }) {
 function formatKesText(cents: number): string {
   const sign = cents < 0 ? '-' : '';
   const abs = Math.abs(cents);
-  const n = new Intl.NumberFormat('en-KE', { minimumFractionDigits: abs % 100 === 0 ? 0 : 2, maximumFractionDigits: 2 }).format(abs / 100);
-  return `${sign}KES ${n}`;
+  const n = new Intl.NumberFormat('en-KE', {
+    minimumFractionDigits: abs % 100 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(abs / 100);
+  return `${sign}KES\u00a0${n}`;
 }
 
-function FragmentRows({ x, r }: { x: { key: keyof typeof BUCKET_LABEL; cents: number; n: number; flag?: boolean }; r: ReconciliationView }) {
+function FragmentRows({
+  x,
+  r,
+}: {
+  x: { key: keyof typeof BUCKET_LABEL; cents: number; n: number; flag?: boolean };
+  r: ReconciliationView;
+}) {
   return (
     <>
       <tr className={x.flag ? 'flag' : undefined}>
-        <th scope="row">{BUCKET_LABEL[x.key]}</th>
-        <td className="rows">{count(x.n)}</td>
+        <th scope="row">
+          {BUCKET_LABEL[x.key]}
+          <span className="cell-sub show-sm num">{count(x.n)} rows</span>
+        </th>
+        <td className="rows hide-sm">{count(x.n)}</td>
         <td>
           <Money cents={x.cents} />
         </td>
@@ -187,7 +251,7 @@ function FragmentRows({ x, r }: { x: { key: keyof typeof BUCKET_LABEL; cents: nu
         Object.entries(r.buckets.excludedByReason).map(([why, cents]) => (
           <tr className="sub" key={why}>
             <th scope="row">{EXCLUDE_LABEL[why] ?? why}</th>
-            <td className="rows" />
+            <td className="rows hide-sm" />
             <td>
               <Money cents={cents} />
             </td>
@@ -237,7 +301,10 @@ function AgeingTable({ r }: { r: ReconciliationView }) {
   return (
     <section aria-labelledby="h-age">
       <h2 id="h-age">What customers still owe, by age</h2>
-      <p className="muted">Open invoice balances after these payments, as at {formatDay(r.ageingAsOf)}, the end of the period.</p>
+      <p className="muted">
+        Open invoice balances after these payments, as at {formatDay(r.ageingAsOf)}, the end of the
+        period.
+      </p>
       <div className="table-wrap">
         <table>
           <caption className="sr-only">Open invoice balances by days overdue</caption>
@@ -301,7 +368,9 @@ function Credits({ r }: { r: ReconciliationView }) {
           </tbody>
         </table>
       </div>
-      {r.credits.length > 25 && <p className="muted small">The 25 largest of {count(r.credits.length)} are shown.</p>}
+      {r.credits.length > 25 && (
+        <p className="muted small">The 25 largest of {count(r.credits.length)} are shown.</p>
+      )}
     </section>
   );
 }
@@ -390,8 +459,16 @@ function Customers() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
-  const list = useEngineQuery(() => app.engine.call('customerLines', search, page), [search, page], app.ready);
-  const statement = useEngineQuery<CustomerStatement>(() => app.engine.call('customerStatement', pick as number), [pick], pick !== null);
+  const list = useEngineQuery(
+    () => app.engine.call('customerLines', search, page),
+    [search, page],
+    app.ready,
+  );
+  const statement = useEngineQuery<CustomerStatement>(
+    () => app.engine.call('customerStatement', pick as number),
+    [pick],
+    pick !== null,
+  );
   return (
     <section aria-labelledby="h-cust" className="no-print">
       <h2 id="h-cust">Customer statements</h2>
@@ -430,7 +507,12 @@ function Customers() {
             {(list.data?.items ?? []).map((c) => (
               <tr key={c.id} className={pick === c.id ? 'is-current' : undefined}>
                 <th scope="row">
-                  <button type="button" className="btn quiet small mono" aria-pressed={pick === c.id} onClick={() => setPick(c.id)}>
+                  <button
+                    type="button"
+                    className="btn quiet small mono"
+                    aria-pressed={pick === c.id}
+                    onClick={() => setPick(c.id)}
+                  >
                     {c.accountNo}
                   </button>
                   <span className="cell-sub show-sm">{c.customer}</span>
@@ -439,14 +521,28 @@ function Customers() {
                 <td className="r">
                   <Money cents={c.outstandingCents} />
                 </td>
-                <td className="r hide-sm">{c.creditCents > 0 ? <Money cents={c.creditCents} /> : <span className="muted">none</span>}</td>
+                <td className="r hide-sm">
+                  {c.creditCents > 0 ? (
+                    <Money cents={c.creditCents} />
+                  ) : (
+                    <span className="muted">none</span>
+                  )}
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {list.data && list.data.total === 0 && <p className="muted">No customer matches “{search}”.</p>}
-      <Pager page={page} pageSize={25} total={list.data?.total ?? 0} onPage={setPage} label="Pages of customers" />
+      {list.data && list.data.total === 0 && (
+        <p className="muted">No customer matches “{search}”.</p>
+      )}
+      <Pager
+        page={page}
+        pageSize={25}
+        total={list.data?.total ?? 0}
+        onPage={setPage}
+        label="Pages of customers"
+      />
       {statement.data && pick !== null && (
         <div className="panel" aria-live="polite">
           <h3>
@@ -530,31 +626,52 @@ function Exports({ period }: { period: string }) {
   return (
     <section aria-labelledby="h-exp" className="no-print">
       <h2 id="h-exp">Exports for {period}</h2>
-      <p className="muted">Files are made in this browser and saved by your browser. Phone numbers are masked unless you turn that off here.</p>
+      <p className="muted">
+        Files are made in this browser and saved by your browser. Phone numbers are masked unless
+        you turn that off here.
+      </p>
       <label className="check">
-        <input type="checkbox" checked={app.fullPhone} onChange={(e) => app.setFullPhone(e.target.checked)} aria-describedby={`${id}-ph`} />
+        <input
+          type="checkbox"
+          checked={app.fullPhone}
+          onChange={(e) => app.setFullPhone(e.target.checked)}
+          aria-describedby={`${id}-ph`}
+        />
         <span>
           Show and export full phone numbers
           <span className="hint" id={`${id}-ph`}>
-            Off by default and not remembered. Turn it on only if you need the numbers and may hold them.
+            Off by default and not remembered. Turn it on only if you need the numbers and may hold
+            them.
           </span>
         </span>
       </label>
       {error && <p className="error-text">{error}</p>}
       <div className="btn-row">
-        <button type="button" className="btn" onClick={() => void get('matched', 'Matched payments')}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void get('matched', 'Matched payments')}
+        >
           Matched payments (CSV)
         </button>
         <button type="button" className="btn" onClick={() => void get('exceptions', 'Exceptions')}>
           Exceptions (CSV)
         </button>
-        <button type="button" className="btn" onClick={() => void get('summary', 'Month-end summary')}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void get('summary', 'Month-end summary')}
+        >
           Month-end summary (CSV)
         </button>
         <button type="button" className="btn" onClick={() => void get('decisions', 'Decision log')}>
           Decision log (CSV)
         </button>
-        <button type="button" className="btn" onClick={() => void get('rejected', 'Rows set aside')}>
+        <button
+          type="button"
+          className="btn"
+          onClick={() => void get('rejected', 'Rows set aside')}
+        >
           Rows set aside (CSV)
         </button>
         <button type="button" className="btn" onClick={() => window.print()}>
@@ -570,7 +687,15 @@ function Exports({ period }: { period: string }) {
   );
 }
 
-function ClosePanel({ r, onClose, onReopen }: { r: ReconciliationView; onClose: () => void; onReopen: () => void }) {
+function ClosePanel({
+  r,
+  onClose,
+  onReopen,
+}: {
+  r: ReconciliationView;
+  onClose: () => void;
+  onReopen: () => void;
+}) {
   const closed = r.period.status === 'closed';
   return (
     <section aria-labelledby="h-close" className="no-print">
@@ -579,7 +704,11 @@ function ClosePanel({ r, onClose, onReopen }: { r: ReconciliationView; onClose: 
         <>
           <Callout kind="ok" title={`${r.period.label} is closed`}>
             <p>
-              Closed by {r.period.closedBy} on {r.period.closedAt ? formatNairobi(r.period.closedAt) : ''}. Matches and decisions are frozen. Fingerprint of the files and totals: <span className="mono">{r.period.closeChecksum?.slice(0, 16)}…</span>. Loading the same statement again is refused.
+              Closed by {r.period.closedBy} on{' '}
+              {r.period.closedAt ? formatNairobi(r.period.closedAt) : ''}. Matches and decisions are
+              frozen. Fingerprint of the files and totals:{' '}
+              <span className="mono">{r.period.closeChecksum?.slice(0, 16)}…</span>. Loading the
+              same statement again is refused.
             </p>
           </Callout>
           <button type="button" className="btn" onClick={onReopen}>
@@ -589,7 +718,10 @@ function ClosePanel({ r, onClose, onReopen }: { r: ReconciliationView; onClose: 
       ) : (
         <>
           <p className="prose">
-            Closing freezes the matches and the decisions, and records a fingerprint of the files and the totals. It does not hide anything: the unexplained amount ({formatKesText(r.unexplainedCents)}) is recorded as it is. A closed period can be reopened, and the reopening is logged with your reason.
+            Closing freezes the matches and the decisions, and records a fingerprint of the files
+            and the totals. It does not hide anything: the unexplained amount (
+            {formatKesText(r.unexplainedCents)}) is recorded as it is. A closed period can be
+            reopened, and the reopening is logged with your reason.
           </p>
           <button type="button" className="btn primary" onClick={onClose}>
             Close {r.period.label}
@@ -600,15 +732,20 @@ function ClosePanel({ r, onClose, onReopen }: { r: ReconciliationView; onClose: 
   );
 }
 
-function CloseDialog({ open, onClose, r }: { open: boolean; onClose: () => void; r: ReconciliationView }) {
+function CloseDialog({
+  open,
+  onClose,
+  r,
+}: {
+  open: boolean;
+  onClose: () => void;
+  r: ReconciliationView;
+}) {
   const app = useApp();
   const [note, setNote] = useState('');
   const [controlNote, setControlNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const needsControl = r.controlDifferenceCents !== null && r.controlDifferenceCents !== 0;
-  useEffect(() => {
-    if (!open) setError(null);
-  }, [open]);
   async function confirm() {
     setError(null);
     try {
@@ -623,9 +760,18 @@ function CloseDialog({ open, onClose, r }: { open: boolean; onClose: () => void;
     }
   }
   return (
-    <Dialog open={open} onClose={onClose} title={`Close ${r.period.label}?`}>
+    <Dialog
+      open={open}
+      onClose={() => {
+        setError(null);
+        onClose();
+      }}
+      title={`Close ${r.period.label}?`}
+    >
       <p>
-        After this, no payment in the period can be matched, parked, split or undone, and no file can be loaded into it, unless the period is reopened. Unexplained at close: <strong>{formatKesText(r.unexplainedCents)}</strong>.
+        After this, no payment in the period can be matched, parked, split or undone, and no file
+        can be loaded into it, unless the period is reopened. Unexplained at close:{' '}
+        <strong>{formatKesText(r.unexplainedCents)}</strong>.
       </p>
       <div className="field">
         <label htmlFor="close-note">Note for the record (optional)</label>
@@ -633,13 +779,27 @@ function CloseDialog({ open, onClose, r }: { open: boolean; onClose: () => void;
       </div>
       {needsControl && (
         <div className="field">
-          <label htmlFor="close-control">The rows differ from the statement total you entered by {formatKesText(r.controlDifferenceCents ?? 0)}. Why is that acceptable?</label>
-          <input id="close-control" type="text" value={controlNote} onChange={(e) => setControlNote(e.target.value)} aria-invalid={controlNote.trim().length < 5 || undefined} />
+          <label htmlFor="close-control">
+            The rows differ from the statement total you entered by{' '}
+            {formatKesText(r.controlDifferenceCents ?? 0)}. Why is that acceptable?
+          </label>
+          <input
+            id="close-control"
+            type="text"
+            value={controlNote}
+            onChange={(e) => setControlNote(e.target.value)}
+            aria-invalid={controlNote.trim().length < 5 || undefined}
+          />
         </div>
       )}
       {error && <p className="error-text">{error}</p>}
       <div className="btn-row">
-        <button type="button" className="btn primary" disabled={app.busy !== null || (needsControl && controlNote.trim().length < 5)} onClick={() => void confirm()}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={app.busy !== null || (needsControl && controlNote.trim().length < 5)}
+          onClick={() => void confirm()}
+        >
           Close the period
         </button>
         <button type="button" className="btn" onClick={onClose}>
@@ -670,14 +830,28 @@ function ReopenDialog({ open, onClose }: { open: boolean; onClose: () => void })
   }
   return (
     <Dialog open={open} onClose={onClose} title="Reopen this period?">
-      <p>Reopening lets decisions change again. The reopening, your name and the reason are written to the audit log, together with the fingerprint the period had when it was closed.</p>
+      <p>
+        Reopening lets decisions change again. The reopening, your name and the reason are written
+        to the audit log, together with the fingerprint the period had when it was closed.
+      </p>
       <div className="field">
         <label htmlFor="reopen-why">Reason (at least five characters)</label>
-        <input id="reopen-why" type="text" value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={error ? true : undefined} />
+        <input
+          id="reopen-why"
+          type="text"
+          value={reason}
+          onChange={(e) => setReason(e.target.value)}
+          aria-invalid={error ? true : undefined}
+        />
         {error && <span className="error-text">{error}</span>}
       </div>
       <div className="btn-row">
-        <button type="button" className="btn primary" disabled={app.busy !== null} onClick={() => void confirm()}>
+        <button
+          type="button"
+          className="btn primary"
+          disabled={app.busy !== null}
+          onClick={() => void confirm()}
+        >
           Reopen
         </button>
         <button type="button" className="btn" onClick={onClose}>

@@ -1,11 +1,23 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import type { Confidence, RowState } from '../domain/types';
 import { formatKes } from './format';
 import { CONFIDENCE_LABEL, EXCLUDE_LABEL, STATE_LABEL } from './strings';
 
-export function Dialog({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: ReactNode; wide?: boolean }) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  wide,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
-  const labelId = useRef(`dlg-${Math.random().toString(36).slice(2, 8)}`);
+  const labelId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -15,7 +27,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
   return (
     <dialog
       ref={ref}
-      aria-labelledby={labelId.current}
+      aria-labelledby={labelId}
       onClose={onClose}
       onClick={(e) => {
         if (e.target === ref.current) onClose();
@@ -25,7 +37,7 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
       {open && (
         <div className="dialog-body">
           <div className="dialog-head">
-            <h2 id={labelId.current}>{title}</h2>
+            <h2 id={labelId}>{title}</h2>
             <button type="button" className="btn small" onClick={onClose}>
               Close
             </button>
@@ -39,11 +51,18 @@ export function Dialog({ open, onClose, title, children, wide }: { open: boolean
 
 export function Money({ cents, signed }: { cents: number; signed?: boolean }) {
   const text = formatKes(cents);
-  return <span className={`money${cents < 0 ? ' neg' : ''}`}>{signed && cents > 0 ? `+${text}` : text}</span>;
+  return (
+    <span className={`money${cents < 0 ? ' neg' : ''}`}>
+      {signed && cents > 0 ? `+${text}` : text}
+    </span>
+  );
 }
 
 export function StateLabel({ state, reason }: { state: RowState; reason?: string | null }) {
-  const word = state === 'excluded' && reason ? `Excluded: ${(EXCLUDE_LABEL[reason] ?? reason).toLowerCase()}` : (STATE_LABEL[state] ?? state);
+  const word =
+    state === 'excluded' && reason
+      ? `Excluded: ${(EXCLUDE_LABEL[reason] ?? reason).toLowerCase()}`
+      : (STATE_LABEL[state] ?? state);
   return <span className={`state ${state}`}>{word}</span>;
 }
 
@@ -51,16 +70,39 @@ export function ConfBadge({ level }: { level: Confidence }) {
   return <span className={`conf ${level}`}>{CONFIDENCE_LABEL[level]}</span>;
 }
 
-export function Callout({ kind = 'info', title, children }: { kind?: 'info' | 'warn' | 'bad' | 'ok'; title?: string; children: ReactNode }) {
+export function Callout({
+  kind = 'info',
+  title,
+  children,
+}: {
+  kind?: 'info' | 'warn' | 'bad' | 'ok';
+  title?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className={`callout ${kind === 'info' ? '' : kind}`} role={kind === 'bad' ? 'alert' : undefined}>
+    <div
+      className={`callout ${kind === 'info' ? '' : kind}`}
+      role={kind === 'bad' ? 'alert' : undefined}
+    >
       {title && <strong>{title}</strong>}
       {children}
     </div>
   );
 }
 
-export function Pager({ page, pageSize, total, onPage, label }: { page: number; pageSize: number; total: number; onPage: (p: number) => void; label: string }) {
+export function Pager({
+  page,
+  pageSize,
+  total,
+  onPage,
+  label,
+}: {
+  page: number;
+  pageSize: number;
+  total: number;
+  onPage: (p: number) => void;
+  label: string;
+}) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (total <= pageSize) return null;
   return (
@@ -71,7 +113,12 @@ export function Pager({ page, pageSize, total, onPage, label }: { page: number; 
       <span className="num">
         Page {page + 1} of {pages}
       </span>
-      <button type="button" className="btn" disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>
+      <button
+        type="button"
+        className="btn"
+        disabled={page >= pages - 1}
+        onClick={() => onPage(page + 1)}
+      >
         Next
       </button>
     </nav>

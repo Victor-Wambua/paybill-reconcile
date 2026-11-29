@@ -41,6 +41,10 @@ export interface WireError {
 }
 
 export type Request = { id: number; method: Exposed; args: unknown[] };
-export type Response = { id: number; ok: true; result: unknown } | { id: number; ok: false; error: WireError };
-export type ProgressMessage = { id: number; progress: { stage: string; done: number; total: number } };
+export type Response =
+  { id: number; ok: true; result: unknown } | { id: number; ok: false; error: WireError };
+export type ProgressMessage = {
+  id: number;
+  progress: { stage: string; done: number; total: number };
+};
 export type ReadyMessage = { ready: true } | { ready: false; error: WireError };

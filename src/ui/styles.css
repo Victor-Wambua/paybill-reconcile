@@ -665,6 +665,17 @@ tr.is-current {
     display: none;
   }
 }
+@media (max-width: 479px) {
+  td.r,
+  th.r {
+    padding-left: var(--s2);
+    padding-right: var(--s2);
+  }
+  td.r:last-child,
+  th.r:last-child {
+    padding-right: 0;
+  }
+}
 @media (min-width: 600px) {
   .show-sm {
     display: none;
@@ -681,33 +692,49 @@ tr.is-current {
   width: 100%;
   max-width: 44rem;
   font-variant-numeric: tabular-nums;
-  background-image: linear-gradient(to right, transparent 0, transparent 2.2rem, var(--ledger) 2.2rem, var(--ledger) calc(2.2rem + 1px), transparent calc(2.2rem + 1px));
+  --indent: 1.5rem;
+  background-image: linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(var(--indent) - 0.6rem),
+    var(--ledger) calc(var(--indent) - 0.6rem),
+    var(--ledger) calc(var(--indent) - 0.6rem + 1px),
+    transparent calc(var(--indent) - 0.6rem + 1px)
+  );
   padding-left: 0;
 }
 .ledger th,
 .ledger td {
   padding: var(--s3) 0;
 }
+.ledger tbody th .cell-sub {
+  font-family: var(--mono);
+}
 .ledger tbody th {
   font-weight: 500;
   color: var(--ink);
   font-size: 1rem;
-  padding-left: 3rem;
+  padding-left: var(--indent);
 }
 .ledger td {
   text-align: right;
 }
 .ledger thead th.r:nth-child(2) {
-  padding-right: var(--s4);
+  padding-right: var(--s3);
+}
+@media (min-width: 600px) {
+  .ledger {
+    --indent: 3rem;
+  }
 }
 .ledger td.rows {
   color: var(--ink-2);
   font-family: var(--mono);
   font-size: 0.875rem;
-  padding-right: var(--s4);
+  padding-right: var(--s3);
 }
 .ledger tr.sub th {
-  padding-left: 4.5rem;
+  padding-left: calc(var(--indent) + 1.2rem);
   font-size: 0.9rem;
   color: var(--ink-2);
 }
@@ -750,10 +777,22 @@ tr.is-current {
   background: var(--ok);
 }
 .bar .b-reviewed {
-  background: repeating-linear-gradient(45deg, var(--ok), var(--ok) 4px, var(--ok-bg) 4px, var(--ok-bg) 8px);
+  background: repeating-linear-gradient(
+    45deg,
+    var(--ok),
+    var(--ok) 4px,
+    var(--ok-bg) 4px,
+    var(--ok-bg) 8px
+  );
 }
 .bar .b-parked {
-  background: repeating-linear-gradient(90deg, var(--ink-2), var(--ink-2) 3px, transparent 3px, transparent 6px);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink-2),
+    var(--ink-2) 3px,
+    transparent 3px,
+    transparent 6px
+  );
 }
 .bar .b-awaiting {
   background: var(--warn);
@@ -1022,6 +1061,7 @@ progress {
   margin: 0;
 }
 .history li {
+  overflow-wrap: anywhere;
   padding: var(--s2) 0;
   border-top: 1px solid var(--rule-soft);
   font-size: 0.9rem;
