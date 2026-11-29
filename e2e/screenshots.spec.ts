@@ -121,9 +121,7 @@ test('states at 390', async ({ browser }) => {
   });
   await snap('data-loaded', true);
   await page.getByRole('button', { name: 'Run matching', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: /How the .* payments were settled/ }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: /How the .* rows were settled/ })).toBeVisible();
   await snap('match-summary', true);
 
   // Unreadable rows in a file.

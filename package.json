@@ -26,7 +26,10 @@
     "links": "node scripts/check-links.mjs",
     "secrets": "node scripts/secret-scan.mjs",
     "audit": "npm audit --omit=dev && npm audit",
-    "check": "npm run lint && npm run typecheck && npm test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "test:engines": "playwright test --config e2e/engines.config.ts",
+    "contrast": "node scripts/contrast.mjs",
+    "licenses": "node scripts/licenses.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

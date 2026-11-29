@@ -87,7 +87,7 @@ async function profile(name, cpuRate) {
   await time('match (in the worker)', async () => {
     await page.getByRole('button', { name: 'Run matching', exact: true }).click();
     await page
-      .getByRole('heading', { name: /How the .* payments were settled/ })
+      .getByRole('heading', { name: /How the .* rows were settled/ })
       .waitFor({ timeout: 600000 });
   });
   const during = await page.evaluate(() => window.__gaps);

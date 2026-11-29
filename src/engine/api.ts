@@ -175,7 +175,7 @@ export interface MatchSummary {
   parked: number;
   excluded: number;
   reviewed: number;
-  payments: number;
+  rows: number;
 }
 
 export type View = 'review' | 'suggested' | 'unmatched' | 'parked' | 'matched' | 'excluded' | 'all';

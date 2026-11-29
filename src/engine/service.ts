@@ -1965,7 +1965,7 @@ export class ReconService {
     };
   }
 
-  /** How the current period's payments were settled, read from the stored data so it survives a reload. */
+  /** How the current period's rows were settled, read from the stored data so it survives a reload. */
   matchSummary(): MatchSummary {
     const periodId = this.currentPeriodId();
     const empty: MatchSummary = {
@@ -1975,7 +1975,7 @@ export class ReconService {
       parked: 0,
       excluded: 0,
       reviewed: 0,
-      payments: 0,
+      rows: 0,
     };
     if (periodId === null) return empty;
     const n = (sql: string) => this.db.get<{ n: number }>(sql, [periodId])?.n ?? 0;
@@ -2005,9 +2005,7 @@ export class ReconService {
       reviewed: n(
         "SELECT COUNT(*) AS n FROM matches m JOIN statement_rows r ON r.id = m.row_id WHERE r.period_id = ? AND m.decided_by <> 'auto'",
       ),
-      payments: n(
-        'SELECT COUNT(*) AS n FROM statement_rows WHERE period_id = ? AND amount_cents > 0',
-      ),
+      rows: n('SELECT COUNT(*) AS n FROM statement_rows WHERE period_id = ?'),
     };
   }
 

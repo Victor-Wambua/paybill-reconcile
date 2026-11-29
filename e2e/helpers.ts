@@ -8,9 +8,9 @@ export async function loadSample(page: Page): Promise<void> {
 
 export async function runMatching(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Run matching' }).click();
-  await expect(page.getByRole('heading', { name: /How the .* payments were settled/ })).toBeVisible(
-    { timeout: 60_000 },
-  );
+  await expect(page.getByRole('heading', { name: /How the .* rows were settled/ })).toBeVisible({
+    timeout: 60_000,
+  });
 }
 
 export async function loadAndMatch(page: Page): Promise<void> {

@@ -6,6 +6,7 @@ test('phone numbers are masked on screen, nothing is kept in web storage, and th
 }) => {
   await loadAndMatch(page);
   await page.goto('/#/review');
+  await page.locator('tbody a.row-link').first().waitFor();
   const text = await page.locator('main').innerText();
   expect(text).not.toMatch(/2540\d{8}/);
   expect(text).toMatch(/2540•+\d{3}/);
@@ -35,6 +36,7 @@ test('phone numbers are masked on screen, nothing is kept in web storage, and th
   await page.goto('/#/review');
   await expect(page.locator('main')).toContainText(/2540\d{8}/);
   await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.goto('/#/reconcile');
   await expect(page.getByLabel(/Show and export full phone numbers/)).not.toBeChecked();
 });

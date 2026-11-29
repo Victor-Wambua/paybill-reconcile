@@ -126,9 +126,9 @@ export function DataPage() {
             match.
           </p>
         )}
-        {s && s.payments > 0 && (app.app?.matched ?? false) && (
+        {s && s.rows > 0 && (app.app?.matched ?? false) && (
           <div className="card">
-            <h3>How the {count(s.payments)} payments were settled</h3>
+            <h3>How the {count(s.rows)} rows were settled</h3>
             <div className="table-wrap">
               <table>
                 <caption className="sr-only">Payments by how they were settled</caption>
