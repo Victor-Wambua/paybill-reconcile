@@ -62,7 +62,7 @@ async function profile(name, cpuRate) {
   });
   await time('owed: import', async () => {
     await page.getByRole('button', { name: /^Load [\d,]+ invoices$/ }).click();
-    await page.getByText('Accounts loaded').waitFor({ timeout: 300000 });
+    await page.getByText('Accounts loaded', { exact: true }).waitFor({ timeout: 300000 });
   });
   await time(`statement: read, parse, preview (${ROWS.toLocaleString('en-KE')} rows)`, async () => {
     await inputs.nth(0).setInputFiles(join(dir, 'statement.csv'));
@@ -71,13 +71,13 @@ async function profile(name, cpuRate) {
   await time('statement: import', async () => {
     await page.getByLabel(/Set aside|Load the rest/).check({ timeout: 1000 }).catch(() => undefined);
     await page.getByRole('button', { name: /^Load [\d,]+ rows$/ }).click();
-    await page.getByText('Statement loaded').waitFor({ timeout: 300000 });
+    await page.getByText('Statement loaded', { exact: true }).waitFor({ timeout: 300000 });
   });
   await page.evaluate(() => {
     window.__gaps = { max: 0, over100: 0, tasks: 0, longMs: 0 };
   });
   await time('match (in the worker)', async () => {
-    await page.getByRole('button', { name: 'Run matching' }).click();
+    await page.getByRole('button', { name: 'Run matching', exact: true }).click();
     await page.getByRole('heading', { name: /How the .* payments were settled/ }).waitFor({ timeout: 600000 });
   });
   const during = await page.evaluate(() => window.__gaps);

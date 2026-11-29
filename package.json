@@ -21,7 +21,7 @@
     "test:e2e": "playwright test",
     "screenshots": "playwright test --config e2e/screenshots.config.ts",
     "perf": "npm run build && node scripts/perf.mjs",
-    "lighthouse": "node scripts/lighthouse.mjs",
+    "lighthouse": "npm run build && node scripts/lighthouse.mjs",
     "axe": "playwright test --config e2e/axe.config.ts",
     "links": "node scripts/check-links.mjs",
     "secrets": "node scripts/secret-scan.mjs",

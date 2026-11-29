@@ -1,0 +1,50 @@
+{
+  "measuredAt": "2026-11-29T21:42:01.262Z",
+  "note": "Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone.",
+  "results": [
+    {
+      "name": "no throttling",
+      "cpuThrottle": "1x",
+      "rows": 10000,
+      "timingsMs": {
+        "owed: read, parse, preview (1,500 accounts)": 109,
+        "owed: import": 424,
+        "statement: read, parse, preview (10,000 rows)": 26,
+        "statement: import": 1199,
+        "match (in the worker)": 1322,
+        "open the review queue (first page of 50)": 29,
+        "open the reconciliation": 80
+      },
+      "mainThreadDuringMatching": {
+        "longestStallMs": 11,
+        "stallsOver100ms": 0,
+        "longTasks": 0,
+        "longTaskTotalMs": 0
+      },
+      "statementTotal": "KES 40,924,635",
+      "jsHeapBytes": 6798598
+    },
+    {
+      "name": "4x CPU throttle",
+      "cpuThrottle": "4x",
+      "rows": 10000,
+      "timingsMs": {
+        "owed: read, parse, preview (1,500 accounts)": 306,
+        "owed: import": 312,
+        "statement: read, parse, preview (10,000 rows)": 43,
+        "statement: import": 1206,
+        "match (in the worker)": 1828,
+        "open the review queue (first page of 50)": 62,
+        "open the reconciliation": 95
+      },
+      "mainThreadDuringMatching": {
+        "longestStallMs": 4,
+        "stallsOver100ms": 0,
+        "longTasks": 0,
+        "longTaskTotalMs": 0
+      },
+      "statementTotal": "KES 40,924,635",
+      "jsHeapBytes": 7258036
+    }
+  ]
+}
