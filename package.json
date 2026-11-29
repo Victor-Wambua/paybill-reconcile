@@ -20,7 +20,7 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "screenshots": "playwright test --config e2e/screenshots.config.ts",
-    "perf": "node scripts/perf.mjs",
+    "perf": "npm run build && node scripts/perf.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "axe": "playwright test --config e2e/axe.config.ts",
     "links": "node scripts/check-links.mjs",
