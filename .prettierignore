@@ -1,0 +1,9 @@
+dist
+coverage
+node_modules
+package-lock.json
+docs/screenshots
+docs/lighthouse
+public/samples
+playwright-report
+test-results
