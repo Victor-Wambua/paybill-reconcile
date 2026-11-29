@@ -50,7 +50,15 @@ function Shell() {
 
   return (
     <>
-      <a className="skip" href="#main">
+      <a
+        className="skip"
+        href="#main"
+        onClick={(e) => {
+          // The address uses the hash for pages, so the link must not change it.
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+      >
         {s.skip}
       </a>
       <header>
@@ -94,11 +102,20 @@ function Shell() {
           ))}
         </ul>
       </nav>
-      <main id="main" className={app.busy ? 'busy' : undefined}>
+      <main id="main" tabIndex={-1} className={app.busy ? 'busy' : undefined}>
         <div className="frame">
           <div role="status" aria-live="polite" className="sr-only">
             {app.message}
           </div>
+          {app.otherTab && (
+            <div className="callout warn" role="status">
+              <strong>This app is open in another tab</strong>
+              <p>
+                Each tab keeps its own copy and the last one to save wins, so decisions made in two
+                tabs can overwrite each other. Work in one tab and close the other.
+              </p>
+            </div>
+          )}
           {app.app && !app.app.storage.persisted && (
             <div className="callout warn" role="status">
               <strong>Not saved on this device</strong>

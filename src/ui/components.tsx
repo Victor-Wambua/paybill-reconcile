@@ -126,10 +126,17 @@ export function Pager({
 }
 
 /** Moves focus to the page heading when the page changes, so keyboard and screen reader users start at the top. */
+/** The first page of a visit keeps the keyboard where the browser put it (at the skip link); later pages move focus to their heading. */
+let firstPage = true;
+
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     document.title = `${title} · Paybill Reconcile`;
+    if (firstPage) {
+      firstPage = false;
+      return;
+    }
     ref.current?.focus({ preventScroll: false });
   }, [title]);
   return (

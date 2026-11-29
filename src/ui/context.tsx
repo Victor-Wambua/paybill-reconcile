@@ -30,6 +30,8 @@ export interface Ctx {
   run: <T>(label: string, fn: () => Promise<T>) => Promise<T>;
   fatal: string | null;
   message: string;
+  /** Another tab of this app is open in the same browser. */
+  otherTab: boolean;
   engine: typeof engine;
 }
 
@@ -55,6 +57,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [fatal, setFatal] = useState<string | null>(null);
   const [message, setMessage] = useState('');
+  const [otherTab, setOtherTab] = useState(false);
   const starting = useRef<Promise<AppState> | null>(null);
 
   const load = useCallback(async () => {
@@ -101,6 +104,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('visibilitychange', onHide);
   }, []);
 
+  // Two tabs each hold their own copy of the database and the last one to save wins. Say so, rather than lose work quietly.
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel('paybill-reconcile-tabs');
+    channel.onmessage = (e: MessageEvent<string>) => {
+      if (e.data === 'hello') channel.postMessage('present');
+      setOtherTab(true);
+    };
+    channel.postMessage('hello');
+    return () => channel.close();
+  }, []);
+
   const announce = useCallback((msg: string) => {
     setMessage('');
     setTimeout(() => setMessage(msg), 50);
@@ -130,9 +145,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
       run,
       fatal,
       message,
+      otherTab,
       engine,
     }),
-    [app, revision, fullPhone, ensure, refresh, announce, busy, run, fatal, message],
+    [app, revision, fullPhone, ensure, refresh, announce, busy, run, fatal, message, otherTab],
   );
 
   return <C.Provider value={value}>{children}</C.Provider>;

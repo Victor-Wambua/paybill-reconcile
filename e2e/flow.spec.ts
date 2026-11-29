@@ -121,3 +121,15 @@ test('data survives a reload', async ({ page }) => {
   await page.goto('/#/reconcile');
   await expect(page.getByText('Balanced.')).toBeVisible({ timeout: 30_000 });
 });
+
+test('a second tab is warned about, because two tabs overwrite each other', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const other = await context.newPage();
+  await other.goto('/');
+  await expect(page.getByText('This app is open in another tab')).toBeVisible();
+  await expect(other.getByText('This app is open in another tab')).toBeVisible();
+});

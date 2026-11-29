@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-29T21:42:47.694Z",
+  "measuredAt": "2026-11-29T22:08:41.692Z",
   "profile": "Lighthouse mobile: simulated Slow 4G, 4x CPU slowdown, Moto G Power viewport",
   "pages": [
     {
@@ -9,27 +9,24 @@
         "performance": 100,
         "accessibility": 100,
         "best-practices": 100,
-        "seo": 91,
+        "seo": 100,
         "agentic-browsing": 50
       },
       "metrics": {
-        "lcpMs": 1512,
-        "fcpMs": 759,
+        "lcpMs": 1507,
+        "fcpMs": 754,
         "cls": 0,
         "tbtMs": 0,
-        "speedIndexMs": 759
+        "speedIndexMs": 754
       },
       "notFullScore": {
-        "seo": [
-          "robots-txt: robots.txt is not valid"
-        ],
         "agentic-browsing": [
           "llms-txt: llms.txt does not follow recommendations",
           "ard-schema: ARD manifest is invalid"
         ]
       },
-      "transferBytes": 102805,
-      "scriptTransferBytes": 94037,
+      "transferBytes": 103123,
+      "scriptTransferBytes": 94258,
       "requests": 6
     },
     {
@@ -39,27 +36,24 @@
         "performance": 100,
         "accessibility": 100,
         "best-practices": 100,
-        "seo": 91,
+        "seo": 100,
         "agentic-browsing": 50
       },
       "metrics": {
-        "lcpMs": 753,
-        "fcpMs": 753,
+        "lcpMs": 1505,
+        "fcpMs": 752,
         "cls": 0,
         "tbtMs": 0,
-        "speedIndexMs": 753
+        "speedIndexMs": 752
       },
       "notFullScore": {
-        "seo": [
-          "robots-txt: robots.txt is not valid"
-        ],
         "agentic-browsing": [
           "llms-txt: llms.txt does not follow recommendations",
           "ard-schema: ARD manifest is invalid"
         ]
       },
-      "transferBytes": 101227,
-      "scriptTransferBytes": 94037,
+      "transferBytes": 102334,
+      "scriptTransferBytes": 94258,
       "requests": 6
     }
   ]

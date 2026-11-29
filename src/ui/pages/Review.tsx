@@ -917,6 +917,7 @@ function ChoosePanel({
     chosen !== null,
   );
   const searchRef = useRef<HTMLInputElement>(null);
+  const whyInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     searchRef.current?.focus();
@@ -973,6 +974,7 @@ function ChoosePanel({
     if (!chosen) return;
     if (why.trim() === '') {
       setWhyError('Say why, in a few words. It is kept in the decision log.');
+      whyInputRef.current?.focus();
       return;
     }
     setWhyError(null);
@@ -1097,6 +1099,7 @@ function ChoosePanel({
             <label htmlFor={`${id}-why`}>Why? (kept in the decision log)</label>
             <input
               id={`${id}-why`}
+              ref={whyInputRef}
               type="text"
               value={why}
               onChange={(e) => setWhy(e.target.value)}

@@ -84,6 +84,23 @@ in markup.
 Lighthouse, axe and Playwright are dev dependencies.
 **Consequences.** Less coverage than a dedicated secret scanner. Acceptable for a repo that holds no secrets by design.
 
+## ADR-11: Evidence shared by many accounts is silent
+
+**Context.** The first version of the amount-and-date rule returned every account with an open invoice for the payment's amount. With 1,500 customers on five plan prices, that was hundreds of accounts per payment: 1,094,428 suggestion rows for 4,000 payments, and a 20 second match for 10,000 rows. It was also useless to a person.
+**Decision.** A rule that finds more than three accounts (amount, phone, name) says nothing, and at most six suggestions are kept per payment. The Help page says so.
+**Consequences.** 4,000 rows match in 0.65 s. A payment of a very common amount with a blank reference gets no suggestion from that rule; that is the honest answer, since the amount alone does not identify anyone.
+
+## ADR-12: Two tabs are warned about, not prevented
+
+**Context.** Each tab loads its own copy of the database from IndexedDB and saves it whole, so the last save wins.
+**Options.** (a) Ignore it. (b) Use the Web Locks API to allow one tab. (c) Warn when another tab answers on a BroadcastChannel.
+**Decision.** (c). It costs a few lines, makes a silent loss visible, and does not stop a person who has a reason to look at the data in two windows.
+**Consequences.** A determined or inattentive user can still overwrite work. Listed as a limit in the README and in `docs/THREATS.md`.
+
+## ADR-13: The first page of a visit keeps keyboard focus where the browser put it
+
+**Decision.** Moving focus to the heading happens on every page change after the first. On the first page the first Tab reaches the skip link. The skip link focuses the main region without touching the address, because the hash holds the page name.
+
 ## What I would change with more time
 
 1. **A passcode with encryption at rest** (WebCrypto, key derived from a phrase) so a shared computer does not expose the data.
