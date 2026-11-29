@@ -21,8 +21,8 @@ describe('column detection', () => {
   });
   it('uses a single amount column when there is no paid-in column', () => {
     const cols = detectStatementColumns(['TransID', 'TransTime', 'TransAmount', 'BillRefNumber', 'MSISDN']);
-    expect(cols).toMatchObject({ receipt: 0, account: 3, phone: 4 });
-    expect(cols.amount).toBeUndefined();
+    expect(cols).toMatchObject({ receipt: 0, amount: 2, account: 3, phone: 4 });
+    expect(cols.paidIn).toBeUndefined();
     expect(detectStatementColumns(['Receipt', 'Date', 'Amount', 'Account']).amount).toBe(2);
   });
   it('lets the earlier synonym win and never reuses a column', () => {

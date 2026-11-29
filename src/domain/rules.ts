@@ -213,17 +213,23 @@ export const amountDateRule: RuleFn = (row, idx) => {
   const window = idx.settings.dateWindowDays;
   const fits = (idx.byAmount.get(row.amountCents) ?? []).filter((inv) => dueDistanceDays(row, inv) <= window);
   if (fits.length === 0) return [];
-  const accounts = new Set(fits.map((f) => f.accountId));
-  const unique = fits.length === 1;
-  return fits
-    .slice()
-    .sort((a, b) => a.id - b.id)
-    .map((inv) => {
-      const days = dueDistanceDays(row, inv);
+  const perAccount = new Map<number, InvoiceRec[]>();
+  for (const inv of fits) {
+    const list = perAccount.get(inv.accountId);
+    if (list) list.push(inv);
+    else perAccount.set(inv.accountId, [inv]);
+  }
+  const unique = perAccount.size === 1;
+  return [...perAccount.entries()]
+    .sort((a, b) => a[0] - b[0])
+    .map(([accountId, list]) => {
+      const first = list[0] as InvoiceRec;
+      const days = dueDistanceDays(row, first);
+      const numbers = list.length === 1 ? `invoice ${first.number}` : `invoices ${list.map((i) => i.number).join(' and ')}`;
       const text = unique
-        ? `${formatKes(row.amountCents)} equals the open balance of invoice ${inv.number}, due ${days} day${days === 1 ? '' : 's'} from the payment date. No other open invoice has that balance within ${window} days.`
-        : `${formatKes(row.amountCents)} equals the open balance of invoice ${inv.number}, but ${fits.length} invoices on ${accounts.size} account${accounts.size === 1 ? '' : 's'} share that balance within ${window} days.`;
-      return one(inv.accountId, 'amount_date', unique ? 'plausible' : 'weak', text);
+        ? `${formatKes(row.amountCents)} equals the open balance of ${numbers}, due ${days} day${days === 1 ? '' : 's'} from the payment date. No other account has an open invoice for that amount within ${window} days.`
+        : `${formatKes(row.amountCents)} equals the open balance of ${numbers}, but ${perAccount.size} accounts have an open invoice for that amount within ${window} days.`;
+      return one(accountId, 'amount_date', unique ? 'plausible' : 'weak', text);
     });
 };
 

@@ -47,7 +47,7 @@ const STATEMENT_SYNONYMS: Record<StatementField, string[]> = {
   status: ['status', 'transactionstatus', 'state'],
   paidIn: ['paidin', 'credit', 'amountin', 'received', 'moneyin'],
   withdrawn: ['withdrawn', 'debit', 'paidout', 'amountout', 'moneyout'],
-  amount: ['amount', 'transactionamount', 'value'],
+  amount: ['amount', 'transactionamount', 'transamount', 'value'],
   account: ['accountreference', 'accountnumber', 'accountno', 'account', 'billrefnumber', 'billreference', 'billref', 'reference', 'ref', 'accref', 'acctno'],
   name: ['name', 'customername', 'payer', 'sender', 'fullname', 'otherparty', 'payername', 'customer'],
   phone: ['phone', 'msisdn', 'mobile', 'phonenumber', 'payerphone', 'senderphone', 'telephone', 'tel'],
