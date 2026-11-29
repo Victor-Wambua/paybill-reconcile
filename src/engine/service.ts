@@ -54,6 +54,7 @@ import type {
   ImportRequest,
   InvoiceInfo,
   MatchRunResult,
+  MatchSummary,
   OwedImportRequest,
   OwedImportResult,
   OwedInspection,
@@ -1313,6 +1314,31 @@ export class ReconService {
         { label: 'Awaiting a decision', previousCents: a.buckets.awaiting, currentCents: b.buckets.awaiting },
         { label: 'Excluded', previousCents: a.buckets.excluded, currentCents: b.buckets.excluded },
       ],
+    };
+  }
+
+  /** How the current period's payments were settled, read from the stored data so it survives a reload. */
+  matchSummary(): MatchSummary {
+    const periodId = this.currentPeriodId();
+    const empty: MatchSummary = { acceptedByRule: [], suggestedByRule: [], unmatched: 0, parked: 0, excluded: 0, reviewed: 0, payments: 0 };
+    if (periodId === null) return empty;
+    const n = (sql: string) => this.db.get<{ n: number }>(sql, [periodId])?.n ?? 0;
+    return {
+      acceptedByRule: this.db
+        .all<{ rule: string; n: number }>("SELECT m.rule, COUNT(*) AS n FROM matches m JOIN statement_rows r ON r.id = m.row_id WHERE r.period_id = ? AND m.decided_by = 'auto' GROUP BY m.rule", [periodId])
+        .map((x) => ({ rule: x.rule, rows: x.n })),
+      suggestedByRule: this.db
+        .all<{ rule: string | null; n: number }>(
+          `SELECT json_extract(g.evidence_json, '$[0].rule') AS rule, COUNT(*) AS n FROM suggestions g JOIN statement_rows r ON r.id = g.row_id
+           WHERE r.period_id = ? AND r.state = 'suggested' AND g.rank = 0 GROUP BY rule`,
+          [periodId],
+        )
+        .map((x) => ({ rule: x.rule ?? 'unknown', rows: x.n })),
+      unmatched: n("SELECT COUNT(*) AS n FROM statement_rows WHERE period_id = ? AND state IN ('new','unmatched')"),
+      parked: n("SELECT COUNT(*) AS n FROM statement_rows WHERE period_id = ? AND state = 'parked'"),
+      excluded: n("SELECT COUNT(*) AS n FROM statement_rows WHERE period_id = ? AND state = 'excluded'"),
+      reviewed: n("SELECT COUNT(*) AS n FROM matches m JOIN statement_rows r ON r.id = m.row_id WHERE r.period_id = ? AND m.decided_by <> 'auto'"),
+      payments: n('SELECT COUNT(*) AS n FROM statement_rows WHERE period_id = ? AND amount_cents > 0'),
     };
   }
 

@@ -154,6 +154,16 @@ export interface MatchRunResult {
   suggestedByRule: Partial<Record<RuleId, number>>;
 }
 
+export interface MatchSummary {
+  acceptedByRule: { rule: string; rows: number }[];
+  suggestedByRule: { rule: string; rows: number }[];
+  unmatched: number;
+  parked: number;
+  excluded: number;
+  reviewed: number;
+  payments: number;
+}
+
 export type View = 'review' | 'suggested' | 'unmatched' | 'parked' | 'matched' | 'excluded' | 'all';
 
 export interface RowQuery {
@@ -341,8 +351,4 @@ export interface SettingsPatch {
   implicitPrefix?: string;
   extraPrefixes?: string[];
   dateWindowDays?: number;
-}
-
-export interface DemoSampleStats {
-  rows: number;
 }

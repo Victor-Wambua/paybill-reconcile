@@ -52,7 +52,7 @@ export const RULES: readonly RuleDescriptor[] = [
     id: 'amount_date',
     name: 'Amount and date fit one invoice',
     explain:
-      'The payment equals the balance of one open invoice, and its date is close to that invoice’s due date. A suggestion unless you switch it on.',
+      'The payment equals the balance of one open invoice, and its date is close to that invoice’s due date. A suggestion unless you switch it on. When more than three accounts have an open invoice for that amount, the rule says nothing, because that would be noise.',
     canAutoAccept: true,
     autoAcceptDefault: false,
     userCanEnable: true,
@@ -97,6 +97,11 @@ export function ruleAutoAccepts(id: RuleId, settings: MatchSettings): boolean {
   if (id === 'phone') return settings.autoAccept.phone;
   return true;
 }
+
+/** More accounts than this sharing one amount, one phone or one name is noise, not evidence: the rule stays silent. */
+export const MAX_RULE_CANDIDATES = 3;
+/** The most suggestions kept for one payment. */
+export const MAX_SUGGESTIONS = 6;
 
 export interface MatchIndex {
   settings: MatchSettings;
@@ -219,6 +224,7 @@ export const amountDateRule: RuleFn = (row, idx) => {
     if (list) list.push(inv);
     else perAccount.set(inv.accountId, [inv]);
   }
+  if (perAccount.size > MAX_RULE_CANDIDATES) return [];
   const unique = perAccount.size === 1;
   return [...perAccount.entries()]
     .sort((a, b) => a[0] - b[0])
@@ -237,7 +243,7 @@ export const phoneRule: RuleFn = (row, idx) => {
   const pk = phoneKey(row.phone);
   if (!pk) return [];
   const ids = idx.byPhone.get(pk.key);
-  if (!ids || ids.size === 0) return [];
+  if (!ids || ids.size === 0 || ids.size > MAX_RULE_CANDIDATES) return [];
   const unique = ids.size === 1;
   return [...ids]
     .sort((a, b) => a - b)
@@ -253,7 +259,7 @@ export const nameRule: RuleFn = (row, idx) => {
   const key = nameKey(row.account);
   if (key === '' || key.split(' ').length < 2) return [];
   const ids = idx.byName.get(key);
-  if (!ids) return [];
+  if (!ids || ids.length > MAX_RULE_CANDIDATES) return [];
   return ids.map((id) =>
     one(
       id,
@@ -347,7 +353,7 @@ export function matchPayment(row: PaymentInput, idx: MatchIndex): MatchOutcome {
     const found = RULE_FUNCTIONS[rule.id](row, idx);
     if (found.length > 0) ordered.push({ rule: rule.id, found });
   }
-  const candidates = mergeCandidates(ordered.flatMap((o) => o.found));
+  const candidates = mergeCandidates(ordered.flatMap((o) => o.found)).slice(0, MAX_SUGGESTIONS);
   const first = ordered[0];
   if (first && first.found.length === 1 && ruleAutoAccepts(first.rule, idx.settings)) {
     const only = first.found[0] as Candidate;

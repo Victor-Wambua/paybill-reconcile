@@ -12,7 +12,12 @@ function walk(dir: string): string[] {
 const files = walk('src');
 const source = (p: string) => readFileSync(p, 'utf8');
 /** Comments may mention these words; code may not use them. */
-const code = (p: string) => source(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+const code = (p: string) =>
+  source(p)
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+    // The one outbound address is the link to the source code, which the visitor may click. It is never fetched.
+    .replace(/^export const REPO_URL = 'https:\/\/github\.com\/Victor-Wambua\/paybill-reconcile';$/m, '');
 
 describe('the app never talks to another host (static proof; the browser proof is e2e/no-network.spec.ts)', () => {
   it('has source files to check', () => expect(files.length).toBeGreaterThan(10));
