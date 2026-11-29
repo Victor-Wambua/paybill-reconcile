@@ -92,7 +92,7 @@ Semantic landmarks (header, nav, main), one `h1` per view, captions and header s
 
 ### Keyboard-only walkthrough (builder, Chromium)
 
-Done by script (`e2e/keyboard.spec.ts`, `e2e/flow.spec.ts`) on the sample, and watched in Chromium: Tab order follows reading order; the skip link reaches the main region; on Review `Tab` reaches the filter buttons, the search box, the table links; `Enter` opens a payment and focus lands on its heading; `j`/`k` move between payments, `a` accepts, `p` opens the park panel and focuses its reason field, `?` opens the shortcuts dialog and `Escape` closes it with focus returned; dialogs trap focus. No keyboard trap was found. Not walked by hand in Safari or with a screen reader.
+Done by script (`e2e/keyboard.spec.ts`, `e2e/flow.spec.ts`) on the sample, in Chromium: Tab order follows reading order; the skip link reaches the main region; on Review `Tab` reaches the filter buttons, the search box, the table links; `Enter` opens a payment and focus lands on its heading; `j`/`k` move between payments, `a` accepts, `p` opens the park panel and focuses its reason field, `?` opens the shortcuts dialog and `Escape` closes it with focus returned; dialogs trap focus. No keyboard trap was found. Not walked by hand in Safari or with a screen reader.
 
 ## 10. A second pair of eyes
 
