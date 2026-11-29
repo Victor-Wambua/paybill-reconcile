@@ -629,8 +629,12 @@ th {
 td.r,
 th.r {
   text-align: right;
-  padding-right: 0;
+  padding-right: var(--s3);
   padding-left: var(--s3);
+}
+td.r:last-child,
+th.r:last-child {
+  padding-right: 0;
 }
 tbody tr:hover {
   background: color-mix(in srgb, var(--paper-2) 60%, transparent);
@@ -690,6 +694,9 @@ tr.is-current {
 }
 .ledger td {
   text-align: right;
+}
+.ledger thead th.r:nth-child(2) {
+  padding-right: var(--s4);
 }
 .ledger td.rows {
   color: var(--ink-2);
@@ -932,6 +939,9 @@ progress {
 .review {
   display: grid;
   gap: var(--s5);
+}
+.review > * {
+  min-width: 0;
 }
 @media (min-width: 1024px) {
   .review.has-detail {

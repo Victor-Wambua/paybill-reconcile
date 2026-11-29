@@ -102,9 +102,14 @@ export function ReviewPage() {
   return (
     <>
       <PageTitle title="Review">
-        <p>
-          Work the payments that need a person. Every decision is logged with your name and a reason, and an undo is a new decision. <button type="button" className="btn quiet small" onClick={() => setHelp(true)}>Keyboard shortcuts</button>
-        </p>
+        {detailId === null && (
+          <p className="hide-sm">
+            Work the payments that need a person. Every decision is logged with your name and a reason, and an undo is a new decision.{' '}
+            <button type="button" className="btn quiet small" onClick={() => setHelp(true)}>
+              Keyboard shortcuts
+            </button>
+          </p>
+        )}
       </PageTitle>
       <div className={`review${detailId !== null ? ' has-detail' : ''}`}>
         <section className="queue" aria-labelledby="h-queue">
@@ -243,8 +248,8 @@ function QueueRow({ r, current }: { r: RowItem; current: boolean }) {
         <a className="row-link" href={href('review', r.id)}>
           {r.account === '' ? '(no reference)' : r.account.length > 60 ? `${r.account.slice(0, 60)}…` : r.account}
         </a>
-        <span className="cell-sub num">
-          {r.receipt} · {formatNairobi(r.completedAt)}
+        <span className="cell-sub">
+          <span className="num">{r.receipt}</span> <span className="num">{formatNairobi(r.completedAt)}</span>
         </span>
         {r.name !== '' && (
           <span className="cell-sub">
