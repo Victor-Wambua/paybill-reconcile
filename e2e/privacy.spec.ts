@@ -35,6 +35,8 @@ test('phone numbers are masked on screen, nothing is kept in web storage, and th
   await toggle.check();
   await page.goto('/#/review');
   await expect(page.locator('main')).toContainText(/2540\d{8}/);
+  // The database is written to storage about 0.4 s after a change; wait for that before reloading.
+  await page.waitForTimeout(1500);
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.goto('/#/reconcile');

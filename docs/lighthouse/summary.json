@@ -1,5 +1,5 @@
 {
-  "measuredAt": "2026-11-29T22:08:41.692Z",
+  "measuredAt": "2026-11-29T22:18:11.096Z",
   "profile": "Lighthouse mobile: simulated Slow 4G, 4x CPU slowdown, Moto G Power viewport",
   "pages": [
     {
@@ -13,7 +13,7 @@
         "agentic-browsing": 50
       },
       "metrics": {
-        "lcpMs": 1507,
+        "lcpMs": 1508,
         "fcpMs": 754,
         "cls": 0,
         "tbtMs": 0,
@@ -25,8 +25,8 @@
           "ard-schema: ARD manifest is invalid"
         ]
       },
-      "transferBytes": 103123,
-      "scriptTransferBytes": 94258,
+      "transferBytes": 103168,
+      "scriptTransferBytes": 94305,
       "requests": 6
     },
     {
@@ -40,7 +40,7 @@
         "agentic-browsing": 50
       },
       "metrics": {
-        "lcpMs": 1505,
+        "lcpMs": 1504,
         "fcpMs": 752,
         "cls": 0,
         "tbtMs": 0,
@@ -52,8 +52,8 @@
           "ard-schema: ARD manifest is invalid"
         ]
       },
-      "transferBytes": 102334,
-      "scriptTransferBytes": 94258,
+      "transferBytes": 102379,
+      "scriptTransferBytes": 94305,
       "requests": 6
     }
   ]

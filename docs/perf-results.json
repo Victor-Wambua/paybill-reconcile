@@ -1,19 +1,41 @@
 {
-  "measuredAt": "2026-11-29T21:42:01.262Z",
-  "note": "Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone.",
+  "measuredAt": "2026-11-29T22:18:07.863Z",
+  "note": "Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone. The CPU throttle is applied to the page; the worker (parsing, SQLite, matching) did not slow down with it in these runs, so treat the worker timings as unthrottled.",
   "results": [
     {
       "name": "no throttling",
       "cpuThrottle": "1x",
       "rows": 10000,
       "timingsMs": {
-        "owed: read, parse, preview (1,500 accounts)": 109,
-        "owed: import": 424,
-        "statement: read, parse, preview (10,000 rows)": 26,
-        "statement: import": 1199,
-        "match (in the worker)": 1322,
-        "open the review queue (first page of 50)": 29,
-        "open the reconciliation": 80
+        "owed: read, parse, preview (1,500 accounts)": 101,
+        "owed: import": 388,
+        "statement: read, parse, preview (10,000 rows)": 27,
+        "statement: import": 1220,
+        "match (in the worker)": 1318,
+        "open the review queue (first page of 50)": 30,
+        "open the reconciliation": 82
+      },
+      "mainThreadDuringMatching": {
+        "longestStallMs": 2,
+        "stallsOver100ms": 0,
+        "longTasks": 0,
+        "longTaskTotalMs": 0
+      },
+      "statementTotal": "KES 40,924,635",
+      "jsHeapBytes": 7168383
+    },
+    {
+      "name": "4x CPU throttle",
+      "cpuThrottle": "4x",
+      "rows": 10000,
+      "timingsMs": {
+        "owed: read, parse, preview (1,500 accounts)": 206,
+        "owed: import": 437,
+        "statement: read, parse, preview (10,000 rows)": 39,
+        "statement: import": 1214,
+        "match (in the worker)": 1317,
+        "open the review queue (first page of 50)": 52,
+        "open the reconciliation": 89
       },
       "mainThreadDuringMatching": {
         "longestStallMs": 11,
@@ -22,29 +44,7 @@
         "longTaskTotalMs": 0
       },
       "statementTotal": "KES 40,924,635",
-      "jsHeapBytes": 6798598
-    },
-    {
-      "name": "4x CPU throttle",
-      "cpuThrottle": "4x",
-      "rows": 10000,
-      "timingsMs": {
-        "owed: read, parse, preview (1,500 accounts)": 306,
-        "owed: import": 312,
-        "statement: read, parse, preview (10,000 rows)": 43,
-        "statement: import": 1206,
-        "match (in the worker)": 1828,
-        "open the review queue (first page of 50)": 62,
-        "open the reconciliation": 95
-      },
-      "mainThreadDuringMatching": {
-        "longestStallMs": 4,
-        "stallsOver100ms": 0,
-        "longTasks": 0,
-        "longTaskTotalMs": 0
-      },
-      "statementTotal": "KES 40,924,635",
-      "jsHeapBytes": 7258036
+      "jsHeapBytes": 7262609
     }
   ]
 }

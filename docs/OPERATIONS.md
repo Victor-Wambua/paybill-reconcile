@@ -6,12 +6,12 @@ Nothing runs on a server. The product is a static site on **GitHub Pages**, buil
 
 ## Everything created or changed outside the source files
 
-| What | Where | When | How to undo |
-|---|---|---|---|
-| GitHub Pages site, build type "workflow" | repository settings | 2026-11-29 | Settings, Pages, "Unpublish site", or `gh api -X DELETE repos/Victor-Wambua/paybill-reconcile/pages` |
-| Repository description, homepage (the live demo) and ten topics | repository settings | 2026-11-29 | `gh repo edit` with the old values |
-| Dependabot configuration and its first two pull requests (one actions group, one TypeScript 7 bump) | `.github/dependabot.yml`, pull requests 1 and 2 | 2026-11-29 | Delete the file; close the pull requests |
-| Release `v0.1.0` | GitHub Releases | 2026-11-30 | `gh release delete v0.1.0` and delete the tag |
+| What                                                                                                | Where                                           | When       | How to undo                                                                                          |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| GitHub Pages site, build type "workflow"                                                            | repository settings                             | 2026-11-29 | Settings, Pages, "Unpublish site", or `gh api -X DELETE repos/Victor-Wambua/paybill-reconcile/pages` |
+| Repository description, homepage (the live demo) and ten topics                                     | repository settings                             | 2026-11-29 | `gh repo edit` with the old values                                                                   |
+| Dependabot configuration and its first two pull requests (one actions group, one TypeScript 7 bump) | `.github/dependabot.yml`, pull requests 1 and 2 | 2026-11-29 | Delete the file; close the pull requests                                                             |
+| Release `v0.1.0`                                                                                    | GitHub Releases                                 | 2026-11-30 | `gh release delete v0.1.0` and delete the tag                                                        |
 
 Nothing else: no secret was created or read, no other repository was touched, nothing was deployed outside GitHub Pages.
 
@@ -38,13 +38,13 @@ To clear it: **Reset demo** (banner, Details) or Help, "Clear all data and reset
 
 ## Support runbook
 
-| Report | Check | Fix |
-|---|---|---|
-| "My work is gone" | Same browser and profile? Site data cleared? Private window? A second tab open (last save wins)? | Not recoverable from the app; exports and the period-close summary are the backup. Work in one tab; export before closing a private window |
-| "Not saved on this device" banner | The browser refused storage (private mode, quota, policy) | Free space or leave private mode; the app keeps working in memory; export before closing |
-| "The saved data was made by a newer version" | An older cached build against a newer database | Reload (the update bar), or Reset |
-| A statement will not map | Header names; date layout | Use the mapping step; open an issue with the header row only |
-| A total does not add up | The reconciliation refuses to render; the message says integrity or imbalance | A bug: export the exceptions and decision log, reset, report with the file layout and no real data |
+| Report                                       | Check                                                                                            | Fix                                                                                                                                        |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| "My work is gone"                            | Same browser and profile? Site data cleared? Private window? A second tab open (last save wins)? | Not recoverable from the app; exports and the period-close summary are the backup. Work in one tab; export before closing a private window |
+| "Not saved on this device" banner            | The browser refused storage (private mode, quota, policy)                                        | Free space or leave private mode; the app keeps working in memory; export before closing                                                   |
+| "The saved data was made by a newer version" | An older cached build against a newer database                                                   | Reload (the update bar), or Reset                                                                                                          |
+| A statement will not map                     | Header names; date layout                                                                        | Use the mapping step; open an issue with the header row only                                                                               |
+| A total does not add up                      | The reconciliation refuses to render; the message says integrity or imbalance                    | A bug: export the exceptions and decision log, reset, report with the file layout and no real data                                         |
 
 ## Monitoring
 

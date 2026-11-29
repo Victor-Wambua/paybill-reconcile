@@ -37,17 +37,17 @@ A business on an M-Pesa paybill gets a statement of thousands of rows a month an
 
 Measured, lab, on the builder's machine (not a physical phone):
 
-| Measure | Result |
-|---|---|
-| Tests | 269 unit, integration and property tests; 12 Chromium end-to-end tests; 22 Firefox and WebKit runs; 4 axe projects over 24 view runs |
-| Coverage | domain 99.1 % lines, 92.6 % branches; engine 96.5 % lines, 85.2 % branches |
-| First load | 103 KB transferred, 94 KB of JavaScript gzipped, 6 requests |
-| Lighthouse (mobile) | performance 100, accessibility 100, best practices 100, SEO 100; LCP 1.5 s, CLS 0, total blocking time 0 |
-| 10,000 rows, no throttle | owed list import 0.4 s, statement import 1.2 s, match 1.3 s, review page 29 ms, reconciliation 80 ms, longest page stall 11 ms |
-| 10,000 rows, 4x CPU throttle | owed list import 0.3 s, statement import 1.2 s, match 1.8 s, review page 62 ms, reconciliation 95 ms, longest page stall 4 ms |
-| Engine, loaded only on first use | 45 KB (worker) plus 341 KB (WebAssembly), gzipped |
+| Measure                            | Result                                                                                                                               |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Tests                              | 269 unit, integration and property tests; 20 Chromium end-to-end tests; 24 Firefox and WebKit runs; 4 axe projects over 24 view runs |
+| Coverage                           | domain 99.0 % lines, 92.9 % branches; engine 96.7 % lines, 86.0 % branches                                                           |
+| First load                         | 103 KB transferred, 94 KB of JavaScript gzipped, 6 requests                                                                          |
+| Lighthouse (mobile)                | performance 100, accessibility 100, best practices 100, SEO 100; LCP 1.5 s, CLS 0, total blocking time 0                             |
+| 10,000 rows, no throttle           | owed list import 0.4 s, statement import 1.2 s, match 1.3 s, review page 30 ms, reconciliation 82 ms, longest page stall 2 ms        |
+| 10,000 rows, page CPU throttled 4x | owed list import 0.4 s, statement import 1.2 s, match 1.3 s, review page 52 ms, reconciliation 89 ms, longest page stall 11 ms       |
+| Engine, loaded only on first use   | 45 KB (worker) plus 341 KB (WebAssembly), gzipped                                                                                    |
 
-Caveat: Chromium's CPU throttle is applied to the page; the worker's match time rose only from 1.3 s to 1.8 s, so it may not be slowed by the same factor. Whether the worker is throttled equally was not verified. On a real low-end phone the worker could be slower than these figures.
+Caveat: Chromium's CPU throttle is applied to the page, not to the worker: the worker's times were the same with and without it (match 1.3 s both times), so they are unthrottled figures. A worker on a slow phone could be several times slower; by simple scaling 4x would be about 5 s to match 10,000 rows, during which the page stays responsive because the work is in the worker. That scaling is an estimate, not a measurement: **the worker under a 4x slowdown was not verified**.
 
 ## What I would do next
 

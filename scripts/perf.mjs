@@ -127,7 +127,7 @@ try {
 }
 const out = {
   measuredAt: new Date().toISOString(),
-  note: 'Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone.',
+  note: 'Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone. The CPU throttle is applied to the page; the worker (parsing, SQLite, matching) did not slow down with it in these runs, so treat the worker timings as unthrottled.',
   results,
 };
 writeFileSync(

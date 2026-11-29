@@ -30,7 +30,7 @@ npm run axe
 1. Open an issue first for anything beyond a small fix, and say which person (clerk, owner, auditor) it helps.
 2. Write the test first. A bug fix needs a test that fails without the fix.
 3. Keep commits small, with a short imperative message ("Refuse a second file with the same checksum").
-4. Update `docs/` if behaviour, limits or decisions change, and `CHANGELOG.md` under *Unreleased*.
+4. Update `docs/` if behaviour, limits or decisions change, and `CHANGELOG.md` under _Unreleased_.
 5. A pull request needs green CI: format, lint, types, tests, build, secret scan, dependency audit, end-to-end, accessibility, links.
 
 ## Copy and design
