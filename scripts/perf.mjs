@@ -14,7 +14,9 @@ const gen = generate({ rows: ROWS, accounts: 1500, seed: 7, monthDays: 30 });
 writeFileSync(join(dir, 'statement.csv'), gen.statementCsv);
 writeFileSync(join(dir, 'accounts.csv'), gen.accountsCsv);
 
-const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' });
+const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+  stdio: 'ignore',
+});
 const url = `http://localhost:${PORT}/`;
 for (let i = 0; i < 60; i++) {
   try {
@@ -27,7 +29,10 @@ for (let i = 0; i < 60; i++) {
 
 async function profile(name, cpuRate) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: 'block',
+  });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   if (cpuRate > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
@@ -69,7 +74,10 @@ async function profile(name, cpuRate) {
     await page.getByRole('button', { name: /^Load [\d,]+ rows$/ }).waitFor({ timeout: 300000 });
   });
   await time('statement: import', async () => {
-    await page.getByLabel(/Set aside|Load the rest/).check({ timeout: 1000 }).catch(() => undefined);
+    await page
+      .getByLabel(/Set aside|Load the rest/)
+      .check({ timeout: 1000 })
+      .catch(() => undefined);
     await page.getByRole('button', { name: /^Load [\d,]+ rows$/ }).click();
     await page.getByText('Statement loaded', { exact: true }).waitFor({ timeout: 300000 });
   });
@@ -78,7 +86,9 @@ async function profile(name, cpuRate) {
   });
   await time('match (in the worker)', async () => {
     await page.getByRole('button', { name: 'Run matching', exact: true }).click();
-    await page.getByRole('heading', { name: /How the .* payments were settled/ }).waitFor({ timeout: 600000 });
+    await page
+      .getByRole('heading', { name: /How the .* payments were settled/ })
+      .waitFor({ timeout: 600000 });
   });
   const during = await page.evaluate(() => window.__gaps);
   await time('open the review queue (first page of 50)', async () => {
@@ -92,7 +102,20 @@ async function profile(name, cpuRate) {
   const total = await page.locator('.ledger tr.total td').last().innerText();
   const heap = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
   await browser.close();
-  return { name, cpuThrottle: `${cpuRate}x`, rows: ROWS, timingsMs: t, mainThreadDuringMatching: { longestStallMs: Math.round(during.max), stallsOver100ms: during.over100, longTasks: during.tasks, longTaskTotalMs: Math.round(during.longMs) }, statementTotal: total.replace(/\s/g, ' '), jsHeapBytes: heap };
+  return {
+    name,
+    cpuThrottle: `${cpuRate}x`,
+    rows: ROWS,
+    timingsMs: t,
+    mainThreadDuringMatching: {
+      longestStallMs: Math.round(during.max),
+      stallsOver100ms: during.over100,
+      longTasks: during.tasks,
+      longTaskTotalMs: Math.round(during.longMs),
+    },
+    statementTotal: total.replace(/\s/g, ' '),
+    jsHeapBytes: heap,
+  };
 }
 
 const results = [];
@@ -102,6 +125,13 @@ try {
 } finally {
   server.kill();
 }
-const out = { measuredAt: new Date().toISOString(), note: 'Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone.', results };
-writeFileSync(new URL('../docs/perf-results.json', import.meta.url), JSON.stringify(out, null, 2) + '\n');
+const out = {
+  measuredAt: new Date().toISOString(),
+  note: 'Lab run in headless Chromium on the builder machine; synthetic statement; not a physical phone.',
+  results,
+};
+writeFileSync(
+  new URL('../docs/perf-results.json', import.meta.url),
+  JSON.stringify(out, null, 2) + '\n',
+);
 console.log(JSON.stringify(out, null, 2));

@@ -1006,6 +1006,13 @@ progress {
 .detail h2 {
   margin-bottom: var(--s1);
 }
+.detail h3 {
+  margin-top: var(--s5);
+}
+.detail .cand h3,
+.detail .panel h3:first-child {
+  margin-top: 0;
+}
 .detail .amount {
   font-family: var(--mono);
   font-size: 1.8rem;

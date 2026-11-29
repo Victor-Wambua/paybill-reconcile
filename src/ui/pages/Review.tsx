@@ -40,10 +40,12 @@ export function ReviewPage() {
   Object.assign(saved, { view, search, confidence, page });
 
   const enabled = app.ready && (app.app?.counts.rows ?? 0) > 0;
-  const q = { view, search, page, pageSize: PAGE_SIZE, confidence: confidence || null };
+  // The suggestion filter only exists in the "needs a person" list, so it must not hide rows anywhere else.
+  const activeConfidence = view === 'review' && confidence !== '' ? confidence : null;
+  const q = { view, search, page, pageSize: PAGE_SIZE, confidence: activeConfidence };
   const list = useEngineQuery<RowPage>(
     () => app.engine.call('listRows', q),
-    [view, search, page, confidence],
+    [view, search, page, activeConfidence],
     enabled,
   );
   const counts = useEngineQuery<ViewCounts>(() => app.engine.call('viewCounts'), [], enabled);
@@ -54,9 +56,9 @@ export function ReviewPage() {
         search,
         page: 0,
         pageSize: 1,
-        confidence: confidence || null,
+        confidence: activeConfidence,
       }),
-    [search, confidence],
+    [search, activeConfidence],
     enabled && view === 'review',
   );
   const ids = useMemo(() => list.data?.ids ?? [], [list.data]);
@@ -244,7 +246,7 @@ export function ReviewPage() {
           </div>
           {total === 0 && !list.loading && (
             <p className="muted" role="status">
-              {search !== '' || confidence !== ''
+              {search !== '' || activeConfidence !== null
                 ? 'No payment matches this search. Clear it to see the whole list.'
                 : view === 'review'
                   ? 'Nothing is waiting for a person. Open Reconcile to check the totals.'

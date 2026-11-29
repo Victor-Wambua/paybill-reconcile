@@ -9,8 +9,13 @@ const page = await browser.newPage();
 async function icon(size, file, padding = 0, bg = '#1f3a5f') {
   await page.setViewportSize({ width: size, height: size });
   const inner = size - padding * 2;
-  await page.setContent(`<body style="margin:0;background:${bg}"><div style="width:${size}px;height:${size}px;display:grid;place-items:center"><div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></div></body>`);
-  writeFileSync(new URL(`../public/icons/${file}`, import.meta.url), await page.screenshot({ type: 'png' }));
+  await page.setContent(
+    `<body style="margin:0;background:${bg}"><div style="width:${size}px;height:${size}px;display:grid;place-items:center"><div style="width:${inner}px;height:${inner}px">${svg.replace('<svg ', `<svg width="${inner}" height="${inner}" `)}</div></div></body>`,
+  );
+  writeFileSync(
+    new URL(`../public/icons/${file}`, import.meta.url),
+    await page.screenshot({ type: 'png' }),
+  );
 }
 await icon(192, 'icon-192.png');
 await icon(512, 'icon-512.png');
@@ -36,6 +41,9 @@ await page.setContent(`<!doctype html><meta charset="utf-8"><body style="margin:
 </table>
 <div style="position:absolute;right:80px;bottom:56px;font:600 22px system-ui,sans-serif;color:#444f5e">Synthetic, illustrative figures. Runs in the browser.</div>
 </body>`);
-writeFileSync(new URL('../public/social-preview.png', import.meta.url), await page.screenshot({ type: 'png' }));
+writeFileSync(
+  new URL('../public/social-preview.png', import.meta.url),
+  await page.screenshot({ type: 'png' }),
+);
 await browser.close();
 console.log('icons and social preview written');
