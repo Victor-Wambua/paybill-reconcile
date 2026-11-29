@@ -1,6 +1,5 @@
 import { mkdirSync, statSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { generate } from '../scripts/sample-gen.mjs';
 import { loadAndMatch } from './helpers';
 
 const OUT = 'docs/screenshots';
