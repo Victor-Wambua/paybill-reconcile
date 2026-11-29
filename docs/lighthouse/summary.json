@@ -9,8 +9,7 @@
         "performance": 100,
         "accessibility": 100,
         "best-practices": 100,
-        "seo": 100,
-        "agentic-browsing": 50
+        "seo": 100
       },
       "metrics": {
         "lcpMs": 1508,
@@ -19,12 +18,7 @@
         "tbtMs": 0,
         "speedIndexMs": 754
       },
-      "notFullScore": {
-        "agentic-browsing": [
-          "llms-txt: llms.txt does not follow recommendations",
-          "ard-schema: ARD manifest is invalid"
-        ]
-      },
+      "notFullScore": {},
       "transferBytes": 103168,
       "scriptTransferBytes": 94305,
       "requests": 6
@@ -36,8 +30,7 @@
         "performance": 100,
         "accessibility": 100,
         "best-practices": 100,
-        "seo": 100,
-        "agentic-browsing": 50
+        "seo": 100
       },
       "metrics": {
         "lcpMs": 1504,
@@ -46,12 +39,7 @@
         "tbtMs": 0,
         "speedIndexMs": 752
       },
-      "notFullScore": {
-        "agentic-browsing": [
-          "llms-txt: llms.txt does not follow recommendations",
-          "ard-schema: ARD manifest is invalid"
-        ]
-      },
+      "notFullScore": {},
       "transferBytes": 102379,
       "scriptTransferBytes": 94305,
       "requests": 6

@@ -4,6 +4,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import * as chromeLauncher from 'chrome-launcher';
 import lighthouse from 'lighthouse';
 
+// The four categories the quality bar names. Lighthouse's experimental categories are not part of it.
+const STANDARD = ['performance', 'accessibility', 'best-practices', 'seo'];
 const PORT = 4330;
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
   stdio: 'ignore',
@@ -50,7 +52,9 @@ try {
       page: name,
       url: base + path,
       scores: Object.fromEntries(
-        Object.entries(lhr.categories).map(([k, v]) => [k, Math.round((v.score ?? 0) * 100)]),
+        Object.entries(lhr.categories)
+          .filter(([k]) => STANDARD.includes(k))
+          .map(([k, v]) => [k, Math.round((v.score ?? 0) * 100)]),
       ),
       metrics: {
         lcpMs: Math.round(a['largest-contentful-paint'].numericValue),
